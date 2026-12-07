@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>3-Day PPL Workout</title>
+    <title>Workout</title>
 
     <!-- PWA -->
     <link rel="manifest" href="manifest.json">
@@ -75,32 +75,47 @@
             top: 0;
             left: 0;
             width: 100%;
+            box-sizing: border-box;
             background-color: #1e1e1e;
             display: flex;
-            justify-content: space-around;
-            padding: calc(10px + env(safe-area-inset-top, 0px)) 0 10px 0;
+            align-items: center;
+            gap: 10px;
+            padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px 12px;
             box-shadow: 0 4px 10px rgba(0,0,0,0.8);
             z-index: 1000;
         }
-        .nav-btn {
+        /* Home button (on every screen except Home) and the screen's name */
+        .home-btn {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            height: 44px;
+            padding: 0 12px;
             background-color: #333;
             color: #fff;
             border: none;
-            padding: 10px 4px;
-            font-size: 20px;
-            font-weight: bold;
             border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
             cursor: pointer;
-            flex-grow: 1;
-            margin: 0 6px;
-            text-align: center;
             touch-action: manipulation;
         }
-        .nav-btn.active {
-            background-color: #4CAF50;
-            color: #000;
+        .home-btn[hidden] { display: none; }
+        .home-btn:active { background-color: #444; }
+        .home-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .nav-title {
+            flex: 1;
+            min-width: 0;
+            margin: 0;
+            font-size: 20px;
+            line-height: 44px;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
-
+        .nav-bar.at-home .nav-title { text-align: left; font-size: 24px; padding-left: 2px; }
 
         .tab-content { display: none; }
         .tab-content.active { display: block; }
@@ -343,7 +358,7 @@
         }
         .btn-finish:active, .btn-sheets:active { background-color: #388E3C; }
 
-        /* ---------- Google Sheets (Info tab) ---------- */
+        /* ---------- Google Sheets (in Settings) ---------- */
         .sheets-card p { margin: 0 0 12px 0; font-size: 20px; line-height: 1.4; color: #cccccc; }
         .sheets-url {
             box-sizing: border-box;
@@ -382,7 +397,7 @@
             gap: 12px;
             margin-top: 6px;
         }
-        .card-foot .notes { flex: 1; margin-top: 0; min-width: 0; }
+        .card-foot .notes { flex: 1; margin-top: 0; min-width: 0; overflow: hidden; }
         .rest-start {
             flex: 0 0 auto;
             display: flex;
@@ -593,13 +608,25 @@
         .w-hint { font-size: 12px; font-weight: normal; color: #4CAF50; white-space: nowrap; line-height: 1.2; }
         .w-hint:empty { display: none; }
 
-        /* Info tab: today's workout (in progress / paused / not saved yesterday) */
+        /* Home: today's workout (in progress / paused / not saved yesterday) */
         .today-card { border-left-color: #ffdd1f; }
         .today-row + .today-row { margin-top: 16px; padding-top: 16px; border-top: 1px solid #333; }
         .today-row p { margin: 0 0 12px 0; font-size: 20px; line-height: 1.4; color: #cccccc; }
         .today-row .btn-finish { min-height: 54px; font-size: 20px; }
 
-        .app-version { text-align: right; font-size: 15px; color: #999999; letter-spacing: 0.5px; margin: 0 2px -4px 0; }
+        .app-version {
+            display: flex; justify-content: flex-end; align-items: center; gap: 12px;
+            font-size: 15px; color: #999999; letter-spacing: 0.5px; margin: 0 2px -4px 0;
+        }
+        .update-btn {
+            background: transparent; color: #4CAF50; border: 1px solid #4CAF50; border-radius: 14px;
+            padding: 4px 12px; font-size: 14px; font-weight: bold; letter-spacing: 0; cursor: pointer; touch-action: manipulation;
+        }
+        .update-btn:active { background-color: #223322; }
+        .update-btn:disabled { opacity: 0.5; }
+        .update-status { text-align: right; font-size: 15px; line-height: 1.3; color: #999999; margin: 6px 2px 0 0; }
+        .update-status.ok { color: #4CAF50; }
+        .update-status.err { color: #ff8a80; }
 
         /* Finish screen: Save + View summary side by side once saved */
         .finish-actions { display: flex; gap: 10px; }
@@ -628,7 +655,8 @@
         .hr-btn {
             flex: 0 0 auto;
             width: 52px;
-            margin: 0 6px;
+            height: 44px;
+            margin: 0;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -642,7 +670,7 @@
         .hr-btn[hidden] { display: none; }
         .hr-btn svg { width: 24px; height: 24px; fill: currentColor; }
         .hr-btn[data-state="recording"] { color: #ff5252; }
-        /* Live number (Info > Heart Rate > Show live heart rate). Heart takes the current zone's color. */
+        /* Live number (Settings > Show live heart rate). Heart takes the current zone's color. */
         .hr-btn.live { width: auto; min-width: 80px; padding: 0 8px; gap: 5px; }
         .hr-btn.live svg { width: 22px; height: 22px; }
         .hr-val { display: none; font-size: 20px; font-weight: bold; color: #ffffff; font-variant-numeric: tabular-nums; }
@@ -708,15 +736,244 @@
         .sum-actions { display: flex; gap: 10px; }
         .sum-actions .btn-sheets { flex: 1; min-height: 56px; margin-top: 0; font-size: 20px; }
         .sum-actions [hidden] { display: none; }
+
+        /* =====================  v10: Home, Summary, Settings, Go for a Walk  ===================== */
+        button { font-family: inherit; }
+        .kicker { color: #999999; text-transform: uppercase; letter-spacing: 1px; }
+        .kicker.small { font-size: 13px; line-height: 16px; }
+        .chev { flex-shrink: 0; width: 20px; height: 20px; fill: none; stroke: #999999; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        svg.line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        svg.line.thick { stroke-width: 3; }
+
+        /* Screens that fill the phone exactly (Home, Go for a Walk) */
+        html.fill .container { padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+        .fill-h {
+            box-sizing: border-box;
+            min-height: calc(var(--screen-h) - var(--nav-h) - var(--gap) - 14px - env(safe-area-inset-bottom, 0px));
+        }
+
+        /* ---------- Home ---------- */
+        #home.active, #log.active, #settings.active { display: flex; flex-direction: column; gap: 12px; }
+        #home .summary-card, #home .install-card { margin-bottom: 0; }
+        .week-card { background-color: #1e1e1e; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+        .week-line { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; line-height: 22px; }
+        .week-date { color: #cccccc; }
+        .week-next { font-size: 18px; font-weight: bold; color: #ffdd1f; }
+        .week-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+        .week-day { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 13px; line-height: 16px; color: #999999; }
+        .week-dot { width: 36px; height: 36px; box-sizing: border-box; border-radius: 50%; background-color: #2a2a2a; display: flex; align-items: center; justify-content: center; }
+        .week-dot svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+        .week-day.done .week-dot { background-color: #4CAF50; color: #000000; }
+        .week-day.walked .week-dot { background-color: transparent; border: 2px solid #4CAF50; color: #4CAF50; }
+        .week-day.walked .week-dot svg { stroke-width: 2; }
+        .week-day.today { color: #ffdd1f; font-weight: bold; }
+        .week-day.today .week-dot { box-shadow: 0 0 0 2px #1e1e1e, 0 0 0 4px #ffdd1f; }
+
+        .day-grid { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(88px, 1fr); gap: 10px; }
+        .day-tile, .wide-tile, .pair-tile {
+            box-sizing: border-box; border-radius: 12px; background-color: #1e1e1e; border: 2px solid #333333; color: #ffffff;
+            text-align: left; cursor: pointer; touch-action: manipulation;
+        }
+        .day-tile { display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 10px 14px; }
+        .t-name { font-size: 26px; font-weight: bold; line-height: 1.2; }
+        .t-sub { font-size: 14px; line-height: 1.3; color: #999999; }
+        .day-tile.next { background-color: #4CAF50; border-color: #4CAF50; color: #000000; }
+        .day-tile.next .t-sub { color: #000000; font-weight: bold; }
+        .day-tile:active, .wide-tile:active, .pair-tile:active { background-color: #2a2a2a; }
+        .day-tile.next:active { background-color: #388E3C; }
+        .wide-tile { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 8px 14px; width: 100%; }
+        .wide-tile.live { border-color: #ffdd1f; }
+        .wide-tile.live .t-sub { color: #ffdd1f; font-weight: bold; }
+        .wide-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+        .wide-name { font-size: 22px; font-weight: bold; line-height: 1.2; }
+        .tile-ico { flex-shrink: 0; width: 28px; height: 28px; fill: none; stroke: #4CAF50; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .pair-tile { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 68px; font-size: 20px; font-weight: bold; }
+        .pair-tile .tile-ico { width: 24px; height: 24px; }
+
+        /* Exercise card foot: target in two lines */
+        .target-label { font-size: 13px; line-height: 16px; color: #999999; text-transform: uppercase; letter-spacing: 1px; }
+        .target-val { font-size: 18px; line-height: 24px; font-weight: bold; color: #cccccc; white-space: nowrap; }
+
+        /* ---------- Summary list ---------- */
+        .tot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+        .tot-num { font-family: "Barlow Condensed", "Roboto Condensed", "Arial Narrow", sans-serif; font-weight: 700; font-size: 36px; line-height: 1; color: #ffdd1f; }
+        .tot-label { font-size: 13px; line-height: 18px; color: #cccccc; }
+        .chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+        .chip { height: 44px; border: none; border-radius: 22px; background-color: #333333; color: #ffffff; font-size: 16px; font-weight: bold; cursor: pointer; touch-action: manipulation; }
+        .chip[aria-pressed="true"] { background-color: #4CAF50; color: #000000; }
+        .log-list { display: flex; flex-direction: column; gap: 8px; }
+        .log-row { display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; padding: 12px; border: none; border-radius: 12px; background-color: #1e1e1e; color: #ffffff; text-align: left; cursor: pointer; touch-action: manipulation; }
+        .log-row:active { background-color: #2a2a2a; }
+        .log-ico { flex-shrink: 0; width: 40px; height: 40px; border-radius: 10px; background-color: #2a2a2a; color: #4CAF50; display: flex; align-items: center; justify-content: center; }
+        .log-ico.walk { color: #ffdd1f; }
+        .log-ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .log-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+        .log-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+        .log-name { font-size: 17px; line-height: 22px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .log-date { flex-shrink: 0; font-size: 13px; line-height: 22px; color: #999999; }
+        .log-sub { font-size: 14px; line-height: 18px; color: #cccccc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .log-empty { font-size: 18px; line-height: 1.4; color: #999999; padding: 18px 6px; text-align: center; }
+        #log .summary-card { margin-bottom: 0; }
+        #log .summary-card h3 { font-size: 22px; }
+        #log .summary-row { font-size: 18px; padding: 8px 0; }
+
+        /* ---------- Settings ---------- */
+        .set-h { margin: 6px 2px -4px 2px; font-size: 13px; line-height: 16px; font-weight: normal; color: #999999; text-transform: uppercase; letter-spacing: 1px; text-align: left; }
+        .rest-card { background-color: #1e1e1e; border-left: 8px solid #4CAF50; border-radius: 12px; padding: 4px 10px 4px 12px; }
+        .rest-row { display: flex; align-items: center; gap: 8px; min-height: 60px; border-top: 1px solid #2a2a2a; }
+        .rest-row:first-child { border-top: none; }
+        .row-main, .set-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+        .set-title, .rest-row .row-title { font-size: 17px; line-height: 22px; font-weight: bold; }
+        .set-sub, .rest-row .row-sub { font-size: 13px; line-height: 17px; color: #999999; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .step-btn { flex-shrink: 0; width: 44px; height: 44px; border: none; border-radius: 8px; background-color: #333333; color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation; }
+        .step-btn:active { background-color: #444444; }
+        .step-btn:disabled { opacity: 0.4; }
+        .step-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+        .step-val { flex-shrink: 0; width: 54px; text-align: center; font-family: "Barlow Condensed", "Roboto Condensed", "Arial Narrow", sans-serif; font-weight: 700; font-size: 30px; line-height: 1; color: #ffdd1f; font-variant-numeric: tabular-nums; }
+        .set-row { background-color: #1e1e1e; border-radius: 12px; color: #ffffff; }
+        .set-row > summary, .set-line { display: flex; align-items: center; gap: 10px; min-height: 56px; box-sizing: border-box; padding: 8px 12px; text-align: left; }
+        .set-row > summary { cursor: pointer; list-style: none; }
+        .set-row > summary::-webkit-details-marker { display: none; }
+        .set-row[open] > summary .chev { transform: rotate(90deg); }
+        button.set-line { width: 100%; border: none; cursor: pointer; touch-action: manipulation; }
+        .set-body { padding: 4px 14px 16px 14px; }
+        .set-body p { margin: 0 0 12px 0; font-size: 18px; line-height: 1.4; color: #cccccc; }
+        .set-body .rules-list { padding-left: 22px; margin: 0; }
+        .set-body .rules-list li { font-size: 18px; line-height: 1.4; margin-bottom: 12px; }
+        .switch-track { flex-shrink: 0; width: 56px; height: 32px; box-sizing: border-box; border-radius: 16px; background-color: #555555; padding: 3px; display: flex; justify-content: flex-start; }
+        .switch-track::after { content: ""; width: 26px; height: 26px; border-radius: 50%; background-color: #000000; }
+        [aria-checked="true"] > .switch-track, [aria-checked="true"] > span.switch-track { background-color: #4CAF50; justify-content: flex-end; }
+        .version-row { justify-content: space-between; padding-right: 6px; }
+        .version-row .update-btn { height: 44px; padding: 0 14px; border: none; border-radius: 8px; background-color: #333333; color: #ffffff; font-size: 15px; white-space: nowrap; }
+        .version-row .update-btn:active { background-color: #444444; }
+        #settings .update-status { text-align: left; margin: -4px 4px 0 4px; }
+
+        /* ---------- Go for a Walk ---------- */
+        #walk[data-phase="setup"] .walk-track, #walk[data-phase="tracking"] .walk-setup { display: none; }
+        #walk[data-mode="outside"] .treadmill-only, #walk[data-mode="treadmill"] .outside-only { display: none !important; }
+        .walk-setup, .walk-track { display: flex; flex-direction: column; gap: 12px; }
+        /* Treadmill has no map to take up the slack, so its parts spread down the screen */
+        #walk[data-mode="treadmill"] .walk-track { justify-content: space-between; }
+        .seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .seg-btn { height: 64px; border-radius: 12px; border: 2px solid #333333; background-color: #1e1e1e; color: #ffffff; font-size: 22px; font-weight: bold; cursor: pointer; touch-action: manipulation; }
+        .seg-btn[aria-pressed="true"] { border-color: #4CAF50; background-color: #4CAF50; color: #000000; }
+        .walk-rows { background-color: #1e1e1e; border-radius: 12px; padding: 4px 14px; }
+        .walk-row { display: flex; align-items: center; gap: 12px; min-height: 64px; box-sizing: border-box; padding: 8px 0; border-top: 1px solid #333333; }
+        .walk-row:first-child { border-top: none; }
+        .walk-row .ico { width: 26px; height: 26px; flex-shrink: 0; }
+        .walk-row .ico.line { color: #4CAF50; }
+        .walk-row .ico.ok { stroke-width: 3; }
+        .walk-row .row-title { font-size: 19px; font-weight: bold; line-height: 1.25; }
+        .walk-row .row-sub { font-size: 14px; line-height: 1.3; color: #999999; }
+        .walk-row .row-sub.warn { color: #ffdd1f; }
+        .row-val { font-size: 20px; font-weight: bold; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .row-val small { font-size: 14px; font-weight: normal; color: #cccccc; margin-left: 4px; }
+        .row-btn { flex-shrink: 0; min-height: 44px; padding: 0 14px; border: 2px solid #4CAF50; border-radius: 8px; background-color: transparent; color: #4CAF50; font-size: 16px; font-weight: bold; cursor: pointer; touch-action: manipulation; }
+        .row-btn[hidden], .row-val[hidden], .walk-row .ico[hidden] { display: none; }
+        .switch { flex-shrink: 0; width: 56px; height: 44px; padding: 0; border: none; background: transparent; display: flex; align-items: center; cursor: pointer; touch-action: manipulation; }
+        .switch span { width: 56px; height: 32px; box-sizing: border-box; border-radius: 16px; background-color: #555555; padding: 3px; display: flex; justify-content: flex-start; }
+        .switch span::after { content: ""; width: 26px; height: 26px; border-radius: 50%; background-color: #000000; }
+        .switch[aria-checked="true"] span { background-color: #4CAF50; justify-content: flex-end; }
+        .walk-note { margin: 0; font-size: 15px; line-height: 1.4; color: #cccccc; }
+        .spacer { flex: 1; }
+        .btn-walk-start { height: 68px; border: none; border-radius: 12px; background-color: #4CAF50; color: #000000; font-size: 24px; font-weight: bold; cursor: pointer; touch-action: manipulation; }
+        .btn-walk-start:active { background-color: #388E3C; }
+
+        .walk-map { flex: 1; min-height: 170px; position: relative; border-radius: 12px; overflow: hidden; background-color: #1e1e1e;
+            background-image: linear-gradient(#272727 1px, transparent 1px), linear-gradient(90deg, #272727 1px, transparent 1px); background-size: 40px 40px; }
+        .walk-map canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+        .map-msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 30px; text-align: center; font-size: 16px; line-height: 1.4; color: #999999; }
+        .map-msg:empty { display: none; }
+        .map-chip { position: absolute; left: 10px; top: 10px; padding: 4px 10px; border-radius: 12px; background-color: #121212; font-size: 13px; line-height: 1.3; color: #cccccc; }
+        .map-chip.warn { color: #ffdd1f; }
+        .map-scale { position: absolute; right: 12px; bottom: 10px; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; font-size: 12px; line-height: 1.2; color: #999999; }
+        .map-scale span:last-child { height: 3px; background-color: #999999; }
+        .walk-big { display: flex; justify-content: space-between; align-items: flex-end; }
+        .walk-big .right { text-align: right; }
+        .big-label { font-size: 13px; line-height: 16px; color: #999999; text-transform: uppercase; letter-spacing: 1px; }
+        .big-num { font-family: "Barlow Condensed", "Roboto Condensed", "Arial Narrow", sans-serif; font-weight: 700; font-size: 76px; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .big-num small { font-size: 24px; font-weight: 600; color: #cccccc; margin-left: 6px; }
+        .yellow { color: #ffdd1f; }
+        .walk-time { text-align: center; }
+        .walk-time .big-num { font-size: clamp(96px, 33vw, 128px); }
+        /* Past an hour the clock gains two digits ("1:06:40"), so it steps down a size to stay on screen */
+        .walk-time .big-num.long { font-size: clamp(72px, 24vw, 100px); }
+        .walk-big .big-num { font-size: clamp(60px, 19.8vw, 76px); }
+        .walk-big.long .big-num { font-size: clamp(50px, 15.6vw, 60px); }
+        .walk-hr { background-color: #1e1e1e; border-radius: 12px; padding: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .walk-hr .big-num { font-size: 88px; }
+        .zone-now { text-align: right; min-width: 0; }
+        .zone-now-name { display: flex; align-items: center; justify-content: flex-end; gap: 8px; font-size: 22px; line-height: 1.3; font-weight: bold; white-space: nowrap; }
+        .zone-now-name i { width: 14px; height: 14px; border-radius: 4px; background-color: #757575; flex-shrink: 0; }
+        .zone-now-range { font-size: 14px; line-height: 1.3; color: #999999; }
+        .walk-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+        .stat { background-color: #1e1e1e; border-radius: 10px; padding: 8px 10px; min-width: 0; }
+        .stat-label { font-size: 12px; line-height: 16px; color: #999999; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
+        .stat-val { font-size: 20px; line-height: 26px; font-weight: bold; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .stat-val small { font-size: 13px; font-weight: normal; color: #cccccc; margin-left: 3px; }
+        .stat-val i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; }
+        .stat-val.soft { font-size: 16px; color: #cccccc; }
+        .zone-totals { background-color: #1e1e1e; border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+        .zt-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+        .zt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+        .zt i { height: 6px; border-radius: 3px; }
+        .zt-name { font-size: 11px; line-height: 14px; color: #999999; white-space: nowrap; }
+        .zt-time { font-size: 15px; line-height: 19px; font-weight: bold; color: #999999; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .zt.has .zt-time { color: #cccccc; }
+        .zt.now .zt-name, .zt.now .zt-time { color: #ffffff; font-weight: bold; }
+        .walk-actions { display: flex; gap: 10px; }
+        .btn-walk { flex: 1; height: 64px; box-sizing: border-box; border-radius: 12px; font-size: 22px; font-weight: bold; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; touch-action: manipulation; }
+        .btn-walk svg { width: 24px; height: 24px; }
+        .btn-walk.outline { border: 2px solid #4CAF50; background-color: transparent; color: #4CAF50; }
+        .btn-walk.outline:active { background-color: #223322; }
+        .btn-walk.solid { border: none; background-color: #4CAF50; color: #000000; }
+        .btn-walk.solid:active { background-color: #388E3C; }
+        .btn-walk.square { flex: 0 0 64px; border: none; background-color: #333333; color: #ffffff; }
+        .btn-walk.square svg { width: 28px; height: 28px; }
+        #walk .icon-play { display: none; }
+        #walk[data-paused="true"] .icon-play { display: block; }
+        #walk[data-paused="true"] .icon-pause { display: none; }
+        #walk[data-paused="true"] .walk-clock { animation: rest-blink 1.2s step-end infinite; }
+
+        /* Lock for pocket: black screen (easy on the battery), everything ignored except the slider */
+        .walk-lock { position: fixed; inset: 0; z-index: 2200; background-color: #000000; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+            padding: calc(70px + env(safe-area-inset-top, 0px)) 24px calc(44px + env(safe-area-inset-bottom, 0px)) 24px; box-sizing: border-box;
+            touch-action: none; overscroll-behavior: contain; user-select: none; -webkit-user-select: none; }
+        .walk-lock[hidden] { display: none; }
+        .lock-top { text-align: center; color: #8a8a8a; }
+        .lock-kicker { font-size: 15px; line-height: 1.4; letter-spacing: 1px; text-transform: uppercase; }
+        .lock-time { font-family: "Barlow Condensed", "Roboto Condensed", "Arial Narrow", sans-serif; font-weight: 700; font-size: 104px; line-height: 1.1; color: #a0a0a0; font-variant-numeric: tabular-nums; }
+        .lock-time.long { font-size: 84px; }
+        .lock-sub { font-size: 20px; line-height: 1.4; }
+        .lock-slide { position: relative; width: 100%; max-width: 340px; height: 72px; border-radius: 36px; background-color: #1c1c1c; }
+        .lock-slide-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding-left: 56px; font-size: 19px; color: #8a8a8a; pointer-events: none; }
+        .lock-knob { position: absolute; left: 4px; top: 4px; width: 64px; height: 64px; border-radius: 50%; border: none; background-color: #4CAF50; color: #000000; display: flex; align-items: center; justify-content: center; touch-action: none; cursor: pointer; }
+        .lock-knob svg { width: 28px; height: 28px; }
+
+        /* Finish walk: a panel at the top, so the Save button stays above the keyboard */
+        .sheet { position: fixed; inset: 0; z-index: 2150; background-color: rgba(0, 0, 0, 0.75); display: flex; align-items: flex-start;
+            padding: calc(12px + env(safe-area-inset-top, 0px)) 12px 12px 12px; box-sizing: border-box; overscroll-behavior: contain; }
+        .sheet[hidden] { display: none; }
+        .sheet-panel { width: 100%; box-sizing: border-box; background-color: #1e1e1e; border: 2px solid #333333; border-radius: 20px; padding: 18px 16px 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+        .sheet-title { margin: 0; font-size: 26px; line-height: 1.2; color: #ffffff; text-align: left; }
+        .sheet-sum { font-size: 19px; line-height: 1.4; color: #cccccc; margin-bottom: 2px; }
+        .sheet-field { display: flex; flex-direction: column; gap: 6px; font-size: 17px; line-height: 1.3; color: #cccccc; margin-bottom: 4px; }
+        .sheet-field[hidden] { display: none; }
+        .sheet-field .field-row { display: flex; align-items: center; gap: 10px; font-size: 20px; }
+        .sheet-field input { flex: 1; min-width: 0; box-sizing: border-box; font-size: 28px; font-weight: bold; padding: 10px 12px; border-radius: 8px; border: 1px solid #444444; background-color: #2a2a2a; color: #ffffff; }
+        .sheet-field input:focus { outline: 2px solid #4CAF50; border-color: #4CAF50; }
+        .btn-text { min-height: 48px; border: none; background: transparent; color: #ff8a80; font-size: 17px; font-weight: bold; cursor: pointer; touch-action: manipulation; }
+        .target-val { overflow: hidden; text-overflow: ellipsis; }
     </style>
 </head>
 <body>
 
-    <div class="nav-bar">
-        <button class="nav-btn active" data-tab="info" onclick="showTab('info')">Info</button>
-        <button class="nav-btn" data-tab="push" onclick="showTab('push')">Push</button>
-        <button class="nav-btn" data-tab="pull" onclick="showTab('pull')">Pull</button>
-        <button class="nav-btn" data-tab="legs" onclick="showTab('legs')">Legs</button>
+    <div class="nav-bar at-home">
+        <button id="home_btn" class="home-btn" onclick="goHome()" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Home
+        </button>
+        <h1 id="nav_title" class="nav-title">Workout</h1>
         <button id="hr_btn" class="hr-btn" data-state="idle" aria-label="Heart rate recording">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
             <span id="hr_val" class="hr-val"></span>
@@ -724,72 +981,259 @@
     </div>
 
     <div class="container">
-        <!-- INFO TAB -->
-        <div id="info" class="tab-content active">
+        <!-- HOME -->
+        <div id="home" class="tab-content fill-h active">
             <div id="install_card" class="install-card">
                 <p>Add this to your home screen so it opens full-screen and works offline at the gym.</p>
                 <button id="install_btn" class="btn-install">Install app</button>
             </div>
-
-            <!-- App version: bump this together with CACHE in sw.js -->
-            <div id="app_version" class="app-version">Version 9.2</div>
             <div id="today_card" class="summary-card today-card" hidden></div>
 
-            <h2>The Protocol</h2>
-            <ul class="rules-list">
-                <li><strong>Warmup 1:</strong> 50% weight (auto-calculated).</li>
-                <li><strong>Warmup 2:</strong> 75% weight (auto-calculated). The 2nd exercise for a muscle group skips Warmup 1 and does only this one.</li>
-                <li><strong>Working Sets:</strong> 2 sets at 100% weight to <strong>Absolute Failure</strong>, dropping the weight on Set 2 if needed.</li>
-                <li><strong>Rest:</strong> 3 minutes between sets. Tap <strong>Rest 3:00</strong> at the bottom of any exercise.</li>
-                <li><strong>Finish:</strong> after the last exercise, swipe once more and tap <strong>Save workout</strong>. Save before you bump weights for next time.</li>
-                <li><strong>Progression:</strong> Hit 8 reps? Add 5 lbs for next time (2.5 lbs on cable exercises).</li>
-                <li><strong>Dumbbells:</strong> weight steps through the rack: 2.5 lbs at a time below 40 lbs, then 5 lbs. Warmups round to the nearest dumbbell. Hit 8 reps? Go up one dumbbell.</li>
-                <li><strong>Kettlebells:</strong> weight steps through standard bell sizes in kg, and warmups round to the nearest bell. Hit 8 reps? Go up one bell.</li>
-            </ul>
-
-            <h2>Heart Rate</h2>
-            <div id="hr_info" class="summary-card hr-card">
-                <p>Tap the heart in the top bar to record from your Polar strap. While it records, the top bar shows your heart rate and the heart takes your current zone's color (grey below Zone 1). The screen stays on, and <strong>Save workout</strong> stops recording and shows your summary.</p>
-                <p>Zones start at these heart rates (from your Polar summary). Change them if Polar's change.</p>
-                <div id="zone_inputs"></div>
-                <label class="hr-toggle"><input type="checkbox" id="hr_live_toggle"> Show live heart rate in the top bar</label>
-                <div id="hr_status" class="sheets-status"></div>
+            <div class="week-card">
+                <div class="week-line"><span class="kicker">This week</span><span id="week_date" class="week-date"></span></div>
+                <div id="week_days" class="week-days"></div>
+                <div class="week-line"><span class="kicker">Up next</span><span id="week_next" class="week-next"></span></div>
             </div>
 
-            <h2>Google Sheets</h2>
-            <div class="summary-card sheets-card">
-                <p>Saved workouts are sent to your own Google Sheet. Paste the Web app link from the setup steps, then tap Connect.</p>
-                <input id="sheets_url" class="sheets-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"
-                       placeholder="https://script.google.com/macros/s/.../exec">
-                <button id="sheets_connect" class="btn-sheets">Connect</button>
-                <button id="sheets_resend" class="btn-sheets secondary">Send all saved workouts again</button>
-                <div id="sheets_status" class="sheets-status"></div>
+            <div id="day_grid" class="day-grid"></div>
+
+            <button id="walk_tile" class="wide-tile" onclick="showTab('walk')">
+                <svg class="tile-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="M13 8l-3 4 3 3v6M10 12l-3 1M13 9l3 3 3 1M10 17l-3 4"/></svg>
+                <span class="wide-main"><span class="wide-name">Go for a Walk</span><span id="walk_tile_sub" class="t-sub">Treadmill or outside</span></span>
+                <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+
+            <div class="pair">
+                <button class="pair-tile" onclick="showTab('log')">
+                    <svg class="tile-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6M2 20h20"/></svg>Summary
+                </button>
+                <button class="pair-tile" onclick="showTab('settings')">
+                    <svg class="tile-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10"/><circle cx="15" cy="6" r="2.5"/><circle cx="9" cy="12" r="2.5"/><circle cx="17" cy="18" r="2.5"/></svg>Settings
+                </button>
+            </div>
+        </div>
+
+        <!-- WORKOUT DAYS (cards are drawn when you open a day; the day's name is in the top bar) -->
+        <div id="pushA" class="tab-content"><div id="pushA_content"></div></div>
+        <div id="pullA" class="tab-content"><div id="pullA_content"></div></div>
+        <div id="pushB" class="tab-content"><div id="pushB_content"></div></div>
+        <div id="pullB" class="tab-content"><div id="pullB_content"></div></div>
+
+        <!-- GO FOR A WALK -->
+        <div id="walk" class="tab-content" data-phase="setup" data-mode="outside" data-paused="false">
+            <!-- Before the walk: where, strap, GPS -->
+            <div class="walk-setup fill-h">
+                <div class="seg" role="group" aria-label="Where are you walking?">
+                    <button id="walk_mode_treadmill" class="seg-btn" aria-pressed="false" onclick="walkSetMode('treadmill')">Treadmill</button>
+                    <button id="walk_mode_outside" class="seg-btn" aria-pressed="true" onclick="walkSetMode('outside')">Outside</button>
+                </div>
+                <div class="walk-rows">
+                    <div class="walk-row">
+                        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="fill:#ff5252"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                        <div class="row-main"><div class="row-title">Heart rate strap</div><div id="walk_hr_state" class="row-sub">Not connected</div></div>
+                        <span id="walk_hr_val" class="row-val" hidden></span>
+                        <button id="walk_hr_btn" class="row-btn" onclick="walkConnectStrap()">Connect</button>
+                    </div>
+                    <div class="walk-row outside-only">
+                        <svg class="ico line" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                        <div class="row-main"><div class="row-title">GPS</div><div id="walk_gps_state" class="row-sub">Finding your location...</div></div>
+                        <svg id="walk_gps_ok" class="ico line ok" viewBox="0 0 24 24" role="img" aria-label="Ready" hidden><path d="M5 12l5 5 9-10"/></svg>
+                    </div>
+                    <div class="walk-row outside-only">
+                        <svg class="ico line" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                        <div class="row-main"><div class="row-title">Lock for pocket</div><div class="row-sub">Starts locked. Slide to unlock.</div></div>
+                        <button id="walk_lock_pref" class="switch" role="switch" aria-checked="true" aria-label="Lock for pocket when the walk starts" onclick="walkToggleLockPref()"><span></span></button>
+                    </div>
+                    <div class="walk-row treadmill-only">
+                        <svg class="ico line" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18M3 17l4-10M21 17l-4-10M7 7h10"/></svg>
+                        <div class="row-main"><div class="row-title">Distance</div><div class="row-sub">Typed in from the treadmill when you finish</div></div>
+                    </div>
+                </div>
+                <p class="walk-note outside-only">The screen stays on while you walk. Web apps can't use GPS with the screen off, so keep this app open. Lock for pocket stops accidental taps.</p>
+                <p class="walk-note treadmill-only">The screen stays on while you walk, so you can rest the phone on the console and watch your heart rate.</p>
+                <div class="spacer"></div>
+                <button id="walk_start" class="btn-walk-start" onclick="walkStart()">Start walk</button>
             </div>
 
-            <h2>Last Workout Summary</h2>
+            <!-- During the walk -->
+            <div class="walk-track fill-h">
+                <div class="walk-map outside-only">
+                    <canvas id="walk_canvas" role="img" aria-label="Route walked so far"></canvas>
+                    <div id="walk_map_msg" class="map-msg">Waiting for GPS...</div>
+                    <div id="walk_gps_chip" class="map-chip">GPS</div>
+                    <div class="map-scale"><span id="walk_scale_label"></span><span id="walk_scale_bar"></span></div>
+                </div>
+
+                <div class="walk-big outside-only">
+                    <div>
+                        <div class="big-label">Distance</div>
+                        <div class="big-num yellow"><span id="walk_dist">0.00</span><small>mi</small></div>
+                    </div>
+                    <div class="right">
+                        <div class="big-label">Time</div>
+                        <div id="walk_time_o" class="big-num walk-clock">00:00</div>
+                    </div>
+                </div>
+
+                <div class="walk-time treadmill-only">
+                    <div class="big-label">Time</div>
+                    <div id="walk_time_t" class="big-num yellow walk-clock">00:00</div>
+                </div>
+                <div class="walk-hr treadmill-only">
+                    <div class="big-num"><span id="walk_bpm_big">--</span><small>bpm</small></div>
+                    <div class="zone-now">
+                        <div class="zone-now-name"><i id="walk_zone_chip_big"></i><span id="walk_zone_big">No strap</span></div>
+                        <div id="walk_zone_range" class="zone-now-range"></div>
+                    </div>
+                </div>
+
+                <div class="walk-stats">
+                    <div class="stat"><div id="walk_s1_label" class="stat-label">Pace</div><div id="walk_s1" class="stat-val">--</div></div>
+                    <div class="stat"><div id="walk_s2_label" class="stat-label">Heart rate</div><div id="walk_s2" class="stat-val">--</div></div>
+                    <div class="stat"><div id="walk_s3_label" class="stat-label">Zone</div><div id="walk_s3" class="stat-val">--</div></div>
+                </div>
+
+                <div class="zone-totals" role="group" aria-label="Time in each heart rate zone so far">
+                    <div class="stat-label">Time in each zone</div>
+                    <div id="walk_zones" class="zt-grid"></div>
+                </div>
+
+                <div class="walk-actions">
+                    <button id="walk_lock_btn" class="btn-walk square outside-only" aria-label="Lock for pocket" onclick="walkLock()">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" class="line"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                    </button>
+                    <button id="walk_pause" class="btn-walk outline" onclick="walkTogglePause()">
+                        <svg class="icon-pause line thick" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+                        <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+                        <span id="walk_pause_label">Pause</span>
+                    </button>
+                    <button id="walk_finish_btn" class="btn-walk solid" onclick="walkFinishOpen()">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" class="line"><path d="M5 21V4M5 4h12l-3 4 3 4H5"/></svg>Finish
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SUMMARY: every saved workout and walk -->
+        <div id="log" class="tab-content">
+            <div class="week-card">
+                <div class="kicker small">Last 7 days</div>
+                <div class="tot-grid">
+                    <div><div id="tot_workouts" class="tot-num">0</div><div class="tot-label">Workouts</div></div>
+                    <div><div id="tot_walks" class="tot-num">0</div><div class="tot-label">Walks</div></div>
+                    <div><div id="tot_miles" class="tot-num">0</div><div class="tot-label">Miles walked</div></div>
+                </div>
+            </div>
+            <div class="chips" role="group" aria-label="Show">
+                <button class="chip" data-filter="all" aria-pressed="true" onclick="setLogFilter('all')">All</button>
+                <button class="chip" data-filter="workout" aria-pressed="false" onclick="setLogFilter('workout')">Workouts</button>
+                <button class="chip" data-filter="walk" aria-pressed="false" onclick="setLogFilter('walk')">Walks</button>
+            </div>
+            <div id="log_list" class="log-list"></div>
+            <h2 class="set-h">Weights on the cards now</h2>
             <div id="summary_content"></div>
         </div>
-        
-        <!-- PUSH TAB (the day name shows at the top of each exercise) -->
-        <div id="push" class="tab-content">
-            <div id="push_content"></div>
-        </div>
 
-        <!-- PULL TAB -->
-        <div id="pull" class="tab-content">
-            <div id="pull_content"></div>
-        </div>
+        <!-- SETTINGS -->
+        <div id="settings" class="tab-content">
+            <h2 class="set-h">Rest times</h2>
+            <div id="rest_settings" class="rest-card"></div>
 
-        <!-- LEGS TAB -->
-        <div id="legs" class="tab-content">
-            <div id="legs_content"></div>
+            <details class="set-row">
+                <summary>
+                    <span class="set-main"><span class="set-title">Heart rate zones</span><span id="zones_sub" class="set-sub"></span></span>
+                    <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                </summary>
+                <div id="hr_info" class="set-body">
+                    <p>Tap the heart in the top bar to record from your Polar strap. While it records, the heart takes your current zone's color (grey below Zone 1) and the screen stays on. Saving a workout or a walk stops recording and shows your summary.</p>
+                    <p>Each zone starts at the heart rate below. Change them if your zones change.</p>
+                    <div id="zone_inputs"></div>
+                    <div id="hr_status" class="sheets-status"></div>
+                </div>
+            </details>
+
+            <button id="hr_live_toggle" class="set-row set-line" role="switch" aria-checked="true">
+                <span class="set-main"><span class="set-title">Show live heart rate</span><span class="set-sub">The number beside the heart</span></span>
+                <span class="switch-track" aria-hidden="true"></span>
+            </button>
+
+            <details class="set-row">
+                <summary>
+                    <span class="set-main"><span class="set-title">Google Sheets</span><span id="sheets_sub" class="set-sub"></span></span>
+                    <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                </summary>
+                <div class="set-body">
+                    <p>Saved workouts and walks are sent to your own Google Sheet. Paste the Web app link from the setup steps, then tap Connect.</p>
+                    <input id="sheets_url" class="sheets-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"
+                           placeholder="https://script.google.com/macros/s/.../exec">
+                    <button id="sheets_connect" class="btn-sheets">Connect</button>
+                    <button id="sheets_resend" class="btn-sheets secondary">Send everything saved again</button>
+                    <div id="sheets_status" class="sheets-status"></div>
+                </div>
+            </details>
+
+            <details class="set-row">
+                <summary>
+                    <span class="set-main"><span class="set-title">How the plan works</span><span class="set-sub">Four days, a little leg work on each</span></span>
+                    <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                </summary>
+                <div class="set-body">
+                    <ul class="rules-list">
+                        <li><strong>The week:</strong> Push A, Pull A, rest, Push B, Pull B, rest, rest. Home shows which day is up next.</li>
+                        <li><strong>Legs:</strong> one or two leg exercises end each day (leg press, leg curls, calves, split squats), so there is no separate leg day.</li>
+                        <li><strong>Working sets:</strong> 2 sets in the rep range on the card. Stop a rep or two short of failure on the leg work.</li>
+                        <li><strong>Warm-up:</strong> where a card shows one, do that set first (8 easy reps at about 60%).</li>
+                        <li><strong>Rest:</strong> tap <strong>Rest</strong> at the bottom of an exercise. Big lifts, arms and flies, and small moves each have their own time, set above.</li>
+                        <li><strong>Progression:</strong> when both sets reach the top of the range, add weight next time (one pin, one dumbbell or one bell).</li>
+                        <li><strong>Assisted pull-ups:</strong> the number is the counterweight, so lower it to make them harder.</li>
+                        <li><strong>Finish:</strong> after the last exercise, swipe once more and tap <strong>Save workout</strong>. Save before you bump weights for next time.</li>
+                        <li><strong>Rest days:</strong> use <strong>Go for a Walk</strong>. It records your heart rate, time in each zone and, outside, your route and distance.</li>
+                    </ul>
+                </div>
+            </details>
+
+            <!-- App version: bump this together with CACHE in sw.js -->
+            <div class="set-row set-line version-row">
+                <span id="app_version" class="set-title">Version 10.0</span>
+                <button id="update_btn" class="update-btn">Check for update</button>
+            </div>
+            <div id="update_status" class="update-status" hidden></div>
         </div>
     </div>
 
-    <!-- WORKOUT SUMMARY (opens after Save workout) -->
-    <div id="summary" class="sum" role="dialog" aria-modal="true" aria-label="Workout summary" hidden>
+    <!-- WALK: lock for pocket (covers the screen; slide to unlock) -->
+    <div id="walk_lock" class="walk-lock" role="dialog" aria-modal="true" aria-label="Screen locked for your pocket" hidden>
+        <div class="lock-top">
+            <div class="lock-kicker">Locked &middot; walk recording</div>
+            <div id="lock_time" class="lock-time">00:00</div>
+            <div id="lock_sub" class="lock-sub"></div>
+        </div>
+        <div id="lock_slide" class="lock-slide">
+            <div class="lock-slide-text">Slide to unlock</div>
+            <button id="lock_knob" class="lock-knob" aria-label="Slide right to unlock">
+                <svg viewBox="0 0 24 24" aria-hidden="true" class="line thick"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- WALK: finish -->
+    <div id="walk_finish" class="sheet" role="dialog" aria-modal="true" aria-labelledby="wf_title" hidden>
+        <div class="sheet-panel">
+            <h2 id="wf_title" class="sheet-title">Finish walk?</h2>
+            <div id="wf_summary" class="sheet-sum"></div>
+            <label id="wf_dist_field" class="sheet-field">Distance from the treadmill
+                <span class="field-row"><input id="wf_distance" type="number" inputmode="decimal" step="0.01" min="0" max="50" placeholder="0.00" autocomplete="off"><span>mi</span></span>
+            </label>
+            <button id="wf_save" class="btn-finish" onclick="walkSave()">Save walk</button>
+            <button id="wf_keep" class="btn-finish secondary" onclick="walkFinishClose()">Keep walking</button>
+            <button id="wf_discard" class="btn-text" onclick="walkDiscard()">Discard this walk</button>
+        </div>
+    </div>
+
+    <!-- SUMMARY IMAGE (opens after Save, and from the Summary list) -->
+    <div id="summary" class="sum" role="dialog" aria-modal="true" aria-label="Summary image" hidden>
         <div class="sum-top">
-            <span class="sum-kicker">Workout summary</span>
+            <span id="sum_kicker" class="sum-kicker">Workout summary</span>
             <button id="sum_close" class="rest-close" aria-label="Close summary">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
             </button>
@@ -836,7 +1280,7 @@
             </div>
             <div class="rest-controls">
                 <button id="rest_minus" class="rest-pill" aria-label="Subtract one minute">&minus;1:00</button>
-                <button id="rest_restart" class="rest-round" aria-label="Restart from 3:00">
+                <button id="rest_restart" class="rest-round" aria-label="Restart the rest">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
                 </button>
                 <button id="rest_plus" class="rest-pill" aria-label="Add one minute">+1:00</button>
@@ -845,9 +1289,14 @@
     </div>
 
     <script>
-        // Rest timer length in seconds.
-        const REST_SECONDS = 180;
-        const REST_LABEL = 'Rest ' + Math.floor(REST_SECONDS / 60) + ':' + String(REST_SECONDS % 60).padStart(2, '0');
+        // Rest timer defaults in seconds, by size of lift. Each exercise names its tier with "rest".
+        // You can change the three times in Settings; these are the starting values.
+        const REST_DEFAULTS = { big: 180, mid: 120, small: 90 };
+        const REST_TIERS = [
+            { id: 'big', name: 'Big lifts', sub: 'Presses, rows, leg press' },
+            { id: 'mid', name: 'Arms and flies', sub: 'Curls, triceps, leg curls' },
+            { id: 'small', name: 'Small moves', sub: 'Raises, calves, abs' }
+        ];
 
         // Standard kettlebell sizes in kg. Edit this list to match the bells at your gym.
         const KETTLEBELLS = [4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 26, 28, 30, 32, 36, 40, 44, 48]; // no 22 kg at this gym
@@ -887,48 +1336,63 @@
         };
         const CABLES = ['freemotion', 'dual_pulley', 'crossover'];
 
-        // Exercises default to lbs in 5 lb steps, 1 working set, and 2 warmups (50% + 75%). Options:
+        // The plan: four days, each with a little leg work at the end.
+        // Every exercise is lbs in 5 lb steps unless it says otherwise. Options:
         //   sets: 2                   two working sets, each with its own weight and reps
-        //   warmups: 1                single 75% warmup (for the 2nd exercise of a muscle group)
+        //   reps: [8, 10]             the rep range to aim for (shown as the target)
+        //   per: 'side'               reps are per side / per leg
+        //   rest: 'big'|'mid'|'small' which rest time the Rest button starts (see REST_DEFAULTS)
+        //   warmup: 0.6               one warm-up set of 8 at 60% of the Set 1 weight
+        //   warmupText: '...'         a warm-up that isn't a weight (e.g. bodyweight)
+        //   assist: true              the number is counterweight: LESS is harder
         //   step: 2.5                 weight goes up/down by 2.5 lbs
         //   machines: [...]           pick the machine on the card; weights follow that machine's stack
         //   unit / sizes / defaultWeight   fixed weight list, e.g. kettlebells
+        // Ids are also the storage keys, so keep an id when you only rename an exercise.
+        // Seated Leg Curls are on two days and share one weight.
+        const LEG_CURL = { id: 'leg_curl', name: 'Seated Leg Curls', sets: 2, reps: [8, 10], rest: 'mid', warmup: 0.6, defaultWeight: 70 };
         const exercises = {
-            push: [
-                { id: 'db_inc_press', name: 'Dumbbell Incline Chest Press', sets: 2, sizes: DUMBBELLS, defaultWeight: 40 }, // per dumbbell
-                { id: 'cable_fly', name: 'Cable Chest Fly', sets: 2, warmups: 1, machines: CABLES, defaultWeight: 20 }, // 2nd chest exercise
-                { id: 'cab_lat', name: 'Cable Lateral Raises', sets: 2, machines: CABLES },
-                { id: 'tri_push', name: 'Machine Triceps Pushdown', sets: 2, machines: ['tri_press', 'tri_ext'] },
-                { id: 'oh_tri_ext', name: 'Cable Overhead Triceps Extensions', sets: 2, warmups: 1, machines: CABLES }
+            pushA: [
+                { id: 'db_inc_press', name: 'Dumbbell Incline Chest Press', sets: 2, reps: [8, 9], rest: 'big', warmup: 0.6, sizes: DUMBBELLS, defaultWeight: 30 }, // per dumbbell
+                { id: 'cable_fly', name: 'Cable Chest Fly', sets: 2, reps: [8, 10], rest: 'mid', machines: CABLES, defaultWeight: 23 },
+                { id: 'cab_lat', name: 'Cable Lateral Raises', sets: 2, reps: [8, 10], rest: 'small', machines: CABLES, defaultWeight: 10 },
+                { id: 'tri_push', name: 'Machine Triceps Pushdown', sets: 2, reps: [6, 8], rest: 'mid', warmup: 0.6, machines: ['tri_press', 'tri_ext'], defaultWeight: 150 },
+                { id: 'oh_tri_ext', name: 'Cable Overhead Triceps Extensions', sets: 2, reps: [7, 9], rest: 'mid', machines: CABLES, defaultWeight: 33 },
+                { id: 'leg_press', name: 'Machine Leg Press', sets: 2, reps: [7, 9], rest: 'big', warmup: 0.6, defaultWeight: 300 }
             ],
-            pull: [
-                { id: 'lat_pull', name: 'Lat Pulldown', sets: 2 },
-                { id: 'high_row', name: 'Machine High Row', sets: 2, warmups: 1 },   // 2nd back exercise
-                { id: 'cable_rev_fly', name: 'Cable Reverse Fly', sets: 2, machines: CABLES, defaultWeight: 15 },
-                { id: 'db_curl', name: 'Dumbbell Bicep Curls', sets: 2, sizes: DUMBBELLS },
-                { id: 'abs_crunch', name: 'Machine Abs Crunch', sets: 2 }
+            pullA: [
+                { id: 'lat_pull', name: 'Lat Pulldown', sets: 2, reps: [7, 8], rest: 'big', warmup: 0.6, defaultWeight: 65 },
+                { id: 'high_row', name: 'Machine High Row', sets: 2, reps: [7, 8], rest: 'big', defaultWeight: 65 },
+                { id: 'cable_rev_fly', name: 'Cable Reverse Fly', sets: 2, reps: [8, 10], rest: 'small', machines: CABLES, defaultWeight: 13 },
+                { id: 'db_curl', name: 'Dumbbell Bicep Curls', sets: 2, reps: [6, 8], rest: 'mid', sizes: DUMBBELLS, defaultWeight: 25 },
+                { id: 'cable_hammer', name: 'Cable Hammer Curls (Rope)', sets: 2, reps: [8, 10], rest: 'mid', machines: CABLES, defaultWeight: 30 },
+                { id: 'abs_crunch', name: 'Machine Abs Crunch', sets: 2, reps: [8, 10], rest: 'small', defaultWeight: 145 },
+                LEG_CURL
             ],
-            legs: [
-                { id: 'leg_curl', name: 'Seated Leg Curls', sets: 2 },
-                { id: 'kb_split_squat', name: 'KB Bulgarian Split Squats', sets: 2, unit: 'kg', sizes: KETTLEBELLS, defaultWeight: 16 },
-                { id: 'leg_press', name: 'Machine Leg Press', sets: 2, warmups: 1 },  // 2nd quad exercise
-                { id: 'calf_raise', name: 'Machine Calf Raises', sets: 2 },
-                { id: 'pallof', name: 'Pallof Press', sets: 2, machines: CABLES }
+            pushB: [
+                { id: 'inc_machine_press', name: 'Incline Machine Chest Press', sets: 2, reps: [7, 9], rest: 'big', warmup: 0.6, defaultWeight: 80 },
+                { id: 'shoulder_press', name: 'Seated Machine Shoulder Press', sets: 2, reps: [7, 9], rest: 'big', defaultWeight: 60 },
+                { id: 'low_high_fly', name: 'Low-to-High Cable Fly', sets: 2, reps: [8, 10], rest: 'mid', machines: CABLES, defaultWeight: 17 },
+                { id: 'machine_lat_raise', name: 'Machine Lateral Raise', sets: 2, reps: [8, 10], rest: 'small', defaultWeight: 35 },
+                { id: 'rope_pushdown', name: 'Cable Rope Pushdown', sets: 2, reps: [8, 10], rest: 'mid', machines: CABLES, defaultWeight: 37 },
+                LEG_CURL,
+                { id: 'calf_raise', name: 'Machine Calf Raises', sets: 2, reps: [12, 15], rest: 'small', defaultWeight: 170 }
+            ],
+            pullB: [
+                { id: 'assist_pullup', name: 'Machine-Assisted Pull-Ups', sets: 2, reps: [6, 8], rest: 'big', assist: true, warmupAdd: 15, warmupReps: 6, defaultWeight: 70 },
+                { id: 'chest_row', name: 'Chest-Supported Machine Row', sets: 2, reps: [7, 9], rest: 'big', defaultWeight: 70 },
+                { id: 'face_pull', name: 'Face Pulls', sets: 2, reps: [8, 10], rest: 'small', machines: CABLES, defaultWeight: 27 },
+                { id: 'preacher_curl', name: 'Machine Preacher Curl', sets: 2, reps: [7, 9], rest: 'mid', defaultWeight: 45 },
+                { id: 'inc_db_curl', name: 'Incline Dumbbell Curl', sets: 2, reps: [8, 10], rest: 'mid', sizes: DUMBBELLS, defaultWeight: 20 },
+                { id: 'pallof', name: 'Pallof Press', sets: 2, reps: [8, 8], per: 'side', rest: 'small', machines: CABLES, defaultWeight: 27 },
+                { id: 'kb_split_squat', name: 'KB Bulgarian Split Squats', sets: 2, reps: [7, 9], per: 'leg', rest: 'big', warmupText: '6 reps, bodyweight', unit: 'kg', sizes: KETTLEBELLS, defaultWeight: 14 }
             ]
         };
 
-        // Shown at the top of every exercise screen
-        const dayHeads = {
-            push: 'Monday &middot; Push',
-            pull: 'Wednesday &middot; Pull',
-            legs: 'Friday &middot; Legs &amp; Core'
-        };
-
-        const dayTitles = {
-            push: 'Push (Monday)',
-            pull: 'Pull (Wednesday)',
-            legs: 'Legs (Friday)'
-        };
+        // The four workout days, in rotation order. Names also cover days saved by earlier
+        // versions (Push / Pull / Legs), so old history still reads properly.
+        const DAYS = ['pushA', 'pullA', 'pushB', 'pullB'];
+        const dayNames = { pushA: 'Push A', pullA: 'Pull A', pushB: 'Push B', pullB: 'Pull B', push: 'Push', pull: 'Pull', legs: 'Legs' };
 
         // Storage wrapper: same behaviour as before, but never crashes if storage is blocked.
         const store = {
@@ -941,6 +1405,37 @@
             set(key, value) {
                 try { localStorage.setItem(key, value); } catch (e) { /* ignore */ }
             }
+        };
+
+        // Rest time for each tier, in seconds: what you set in Settings, or the default
+        const REST_MIN = 30, REST_MAX = 600;
+        function restSeconds(tier) {
+            const v = parseInt(store.get('rest_' + tier, ''));
+            return v >= REST_MIN && v <= REST_MAX ? v : (REST_DEFAULTS[tier] || REST_DEFAULTS.big);
+        }
+        function restFor(ex) { return restSeconds((ex && ex.rest) || 'big'); }
+        function fmtRest(sec) { return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
+
+        // The walk in progress, if any (see "Go for a Walk" near the end). It's declared up
+        // here because the heart rate recorder needs to know when a walk has the strap.
+        const walk = {
+            screen: false,      // the Go for a Walk screen is showing
+            mode: 'outside',    // outside | treadmill
+            active: false, paused: false, locked: false, sheet: false,
+            startedAt: 0,       // ms
+            movedMs: 0,         // walking time banked before the current stretch
+            runFrom: 0,         // when the current stretch began (0 while paused)
+            dist: 0,            // metres, from GPS
+            path: [],           // the route: a list of lines, each a list of [lat, lon]
+            last: null,         // last point that counted toward the distance
+            smooth: null,       // smoothed GPS position (evens out jitter)
+            newSeg: false,      // the next fix starts a new line (after a pause)
+            acc: null,          // latest GPS accuracy in metres
+            gpsState: 'off',    // off | waiting | ok | weak | denied | unavailable
+            watchId: null,
+            hrSession: null,    // this walk's heart rate, same shape as a day's recording
+            hrBreak: false,
+            timer: 0, wakeLock: null, lastSaved: 0
         };
 
 
@@ -1034,7 +1529,7 @@
             try { for (let i = 0; i < localStorage.length; i++) names.push(localStorage.key(i)); } catch (e) { return; }
             names = names.filter(n => /^[a-z_]+@[a-z_]+(_s\d)?_(weight|reps)$/.test(n));
             if (!names.length) return;
-            ['push', 'pull', 'legs'].forEach(day => exercises[day].forEach(ex => {
+            DAYS.forEach(day => exercises[day].forEach(ex => {
                 if (!ex.machines) return;
                 const m = machineOf(ex);
                 for (let s2 = 1; s2 <= setsOf(ex); s2++) ['weight', 'reps'].forEach(type => {
@@ -1046,7 +1541,12 @@
             names.forEach(n => { try { localStorage.removeItem(n); } catch (e) { /* fine */ } });
         }
         function setsOf(ex) { return ex.sets || 1; }
-        function warmupsOf(ex) { return ex.warmups === undefined ? 2 : ex.warmups; }
+        function defaultReps(ex) { return (ex.reps || [6])[0]; }
+        // "2 sets of 8–10"
+        function targetText(ex) {
+            const n = setsOf(ex), r = ex.reps || [6, 8];
+            return `${n} set${n > 1 ? 's' : ''} of ${r[0] === r[1] ? r[0] : r[0] + '–' + r[1]}`;
+        }
 
         function loadWeight(ex, set, fallback) {
             let w = parseFloat(loadSaved(ex, set, 'weight', fallback));
@@ -1060,7 +1560,7 @@
         function controlRowHtml(ex, set, type, label) {
             const id = key(ex, set, type);
             const unit = type === 'weight' ? `<span class="unit">${unitOf(ex)}</span>` : '';
-            const start = type === 'weight' ? defaultWeight(ex) : 6;
+            const start = type === 'weight' ? defaultWeight(ex) : defaultReps(ex);
             return `
                 <div class="control-row">
                     <div class="control-label">${label}</div>
@@ -1080,49 +1580,41 @@
             for (let s = 1; s <= sets; s++) {
                 controls += `<div class="set-group">`;
                 if (sets > 1) {
-                    controls += `<div class="set-label">Set ${s}${s > 1 ? ' <span>drop the weight if needed</span>' : ''}</div>`;
+                    controls += `<div class="set-label">Set ${s}${s > 1 ? ` <span>${ex.assist ? 'add assist if needed' : 'drop the weight if needed'}</span>` : ''}</div>`;
                 }
-                controls += controlRowHtml(ex, s, 'weight', 'Weight:');
+                controls += controlRowHtml(ex, s, 'weight', ex.assist ? 'Assist:' : 'Weight:');
                 controls += controlRowHtml(ex, s, 'reps', 'Reps:');
                 controls += `</div>`;
             }
 
-            let warmups = '';
-            if (warmupsOf(ex) >= 2) {
-                warmups += `<div class="warmup-text"><span>Warmup 1 (50%):</span><strong><span id="${ex.id}_wu1"></span> ${unit}</strong></div>`;
-                warmups += `<div class="warmup-text"><span>Warmup 2 (75%):</span><strong><span id="${ex.id}_wu2"></span> ${unit}</strong></div>`;
-            } else {
-                warmups += `<div class="warmup-text"><span>Warmup (75%):</span><strong><span id="${ex.id}_wu2"></span> ${unit}</strong></div>`;
+            // A warm-up set only where the plan has one
+            let warmup = '';
+            if (ex.warmupText) {
+                warmup = `<div class="warmup-box"><div class="warmup-text"><span>Warm-up:</span><strong>${ex.warmupText}</strong></div></div>`;
+            } else if (ex.warmup || ex.warmupAdd) {
+                warmup = `<div class="warmup-box"><div class="warmup-text"><span>Warm-up (${ex.warmupReps || 8} reps):</span><strong><span id="${ex.id}_wu"></span> ${unit}</strong></div></div>`;
             }
-
-            const target = sets > 1 ? `Target: ${sets} sets to failure` : 'Target: 1 set to failure';
+            const restLabel = 'Rest ' + fmtRest(restFor(ex));
 
             return `
             <div class="exercise-card">
-                <div class="card-head">${ex.machines ? machineSelectHtml(ex) : `<span>${dayHeads[day]}</span>`}<span>${num} / ${total}</span></div>
+                <div class="card-head">${ex.machines ? machineSelectHtml(ex) : `<span>${dayNames[day]}</span>`}<span>${num} / ${total}</span></div>
                 <div class="exercise-title">${ex.name}</div>
                 <div class="card-body">
                     ${controls}
-                    <div class="warmup-box">${warmups}</div>
+                    ${warmup}
                 </div>
                 <div class="card-foot">
-                <div class="notes">${target}</div>
-                <button class="rest-start" onclick="restOpen('${ex.id}')">
+                <div class="notes"><div class="target-label">Target${ex.per ? ' / ' + ex.per : ''}</div><div class="target-val">${targetText(ex)}</div></div>
+                <button class="rest-start" data-label="${restLabel}" onclick="restOpen('${ex.id}')">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61 1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.96 8.96 0 0 0 12 4a9 9 0 1 0 9 9c0-2.12-.74-4.07-1.97-5.61zM12 20a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"/></svg>
-                    <span class="rest-label">${REST_LABEL}</span>
+                    <span class="rest-label">${restLabel}</span>
                 </button>
                 </div>
             </div>`;
         }
 
         function init() {
-            // Render HTML
-            ['push', 'pull', 'legs'].forEach(day => {
-                document.getElementById(day + '_content').innerHTML = exercises[day]
-                    .map((ex, i, all) => generateCardHtml(ex, day, i + 1, all.length)).join('')
-                    + finishCardHtml(day);
-            });
-
             migrateMachineKeys();
 
             // One-time carry-over: keep the reps you logged on the dumbbell split squats.
@@ -1131,23 +1623,9 @@
                 if (oldReps !== null) store.set('kb_split_squat_reps', oldReps);
             }
 
-            // Load saved data and calculate warmups
-            ['push', 'pull', 'legs'].forEach(day => exercises[day].forEach(loadExercise));
-
             updateSummary();
-
-            // Remember which exercise is on screen, so Pause knows where you were
-            if ('IntersectionObserver' in window) {
-                const io = new IntersectionObserver(entries => {
-                    entries.forEach(en => {
-                        if (!en.isIntersecting) return;
-                        const day = en.target.closest('.tab-content').id;
-                        noteView(day, [...document.querySelectorAll('#' + day + ' .exercise-card')].indexOf(en.target));
-                    });
-                }, { threshold: 0.6 });
-                document.querySelectorAll('.exercise-card').forEach(c => io.observe(c));
-            }
-            renderTodayCard();
+            walkRestore();          // a walk that was running when the app was closed
+            showTab('home', true);  // a day's cards are drawn when you open it
         }
 
         // Put an exercise's saved values (for its current machine) on screen
@@ -1156,7 +1634,7 @@
             for (let s = 1; s <= setsOf(ex); s++) {
                 // A set that has never been adjusted starts at the Set 1 weight.
                 const weight = s === 1 ? set1Weight : loadWeight(ex, s, set1Weight);
-                const reps = loadSaved(ex, s, 'reps', 6);
+                const reps = loadSaved(ex, s, 'reps', defaultReps(ex));
                 const weightEl = document.getElementById(key(ex, s, 'weight'));
                 const repsEl = document.getElementById(key(ex, s, 'reps'));
                 if (weightEl) { showWeight(weightEl, weight); showHint(ex, s, weight); }
@@ -1234,39 +1712,30 @@
             updateSummary();
         }
 
+        // The warm-up set: 60% of the Set 1 weight (for assisted pull-ups, extra assist instead),
+        // rounded to a weight you can actually set.
         function calcWarmups(ex, weight) {
-            let w = parseFloat(weight);
-            let wu1, wu2;
+            const el = document.getElementById(ex.id + '_wu');
+            if (!el) return;
+            const w = parseFloat(weight);
+            const target = ex.warmupAdd ? w + ex.warmupAdd : w * (ex.warmup || 0.6);
             const sizes = sizesOf(ex);
-            if (sizes) {
-                wu1 = fmtWeight(nearestSize(sizes, w * 0.5));
-                wu2 = fmtWeight(nearestSize(sizes, w * 0.75));
-            } else {
-                // Rounded to the exercise's step: 5 lbs, or 2.5 lbs on cables
-                wu1 = fmtWeight(roundToStep(ex, w * 0.5));
-                wu2 = fmtWeight(roundToStep(ex, w * 0.75));
-            }
-            
-            let wu1El = document.getElementById(ex.id + '_wu1');
-            let wu2El = document.getElementById(ex.id + '_wu2');
-            
-            if (wu1El) wu1El.innerText = wu1;
-            if (wu2El) wu2El.innerText = wu2;
+            el.innerText = fmtWeight(sizes ? nearestSize(sizes, target) : roundToStep(ex, target));
         }
 
         function updateSummary() {
             let html = '';
             
-            ['push', 'pull', 'legs'].forEach(day => {
+            DAYS.forEach(day => {
                 html += `<div class="summary-card">`;
-                html += `<h3>${dayTitles[day]}</h3>`;
+                html += `<h3>${dayNames[day]}</h3>`;
                 
                 exercises[day].forEach(ex => {
                     const set1Weight = loadWeight(ex, 1, defaultWeight(ex));
                     let lines = '';
                     for (let s = 1; s <= setsOf(ex); s++) {
                         const weight = s === 1 ? set1Weight : loadWeight(ex, s, set1Weight);
-                        const reps = loadSaved(ex, s, 'reps', 6);
+                        const reps = loadSaved(ex, s, 'reps', defaultReps(ex));
                         lines += `<div>${fmtWeight(weight)} ${unitOf(ex)} &times; ${reps}</div>`;
                     }
                     
@@ -1284,29 +1753,10 @@
             if (summaryEl) {
                 summaryEl.innerHTML = html;
             }
-            ['push', 'pull', 'legs'].forEach(renderFinish); // keep the Finish screens current
+            DAYS.forEach(renderFinish); // keep the Finish screen current
         }
 
-        function showTab(tabId) {
-            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-            document.getElementById(tabId).classList.add('active');
-            document.querySelector(`.nav-btn[data-tab="${tabId}"]`).classList.add('active');
-            // Snap one exercise at a time on workout days; Info scrolls freely.
-            document.documentElement.classList.toggle('snap', tabId !== 'info');
-            window.scrollTo(0, 0);
-            if (tabId === 'info') { renderTodayCard(); return; }
-            // Opening the day you paused takes you back to the exercise you were on
-            const pz = loadJson(PAUSE_KEY);
-            if (pz && pz.date === todayISO() && pz.day === tabId) {
-                clearPause();
-                scrollToExercise(tabId, pz.index);
-            }
-        }
-        function activeDay() {
-            const t = document.querySelector('.tab-content.active');
-            return t && t.id !== 'info' ? t.id : null;
-        }
+        // showTab(), goHome() and activeDay() are with the screens code near the end of the script.
 
         // ---------- Pause and resume ----------
         // Sets are saved as you tap, so leaving mid-workout loses nothing. Pause also stops the
@@ -1335,7 +1785,7 @@
             if (hr.wanted) hrStop();
             if (rest.open) restClose();
             store.set(PAUSE_KEY, JSON.stringify({ date: todayISO(), day, index, at: Date.now(), hr: wasRecording }));
-            showTab('info');
+            if (currentTab === 'home') renderHome(); else goHome();
         }
         function resumeWorkout() {
             const pz = loadJson(PAUSE_KEY);
@@ -1355,18 +1805,19 @@
             const fmtDate = d => new Date(d + 'T12:00:00').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
             const parts = [];
             // A day you edited or recorded on but never saved
-            if (edit && edit.date < today && !isSaved(edit.date, edit.day) && store.get(DISMISS_KEY, '') !== edit.date) {
+            if (edit && DAYS.includes(edit.day) && edit.date < today && !isSaved(edit.date, edit.day) && store.get(DISMISS_KEY, '') !== edit.date) {
                 parts.push(`<div class="today-row"><p><strong>${dayNames[edit.day]} on ${fmtDate(edit.date)}</strong> was never saved. Its sets are still on the cards.</p>
                     <div class="finish-actions"><button class="btn-finish" onclick="finishWorkout('${edit.day}', '${edit.date}')">Save as ${fmtDate(edit.date)}</button>
                     <button class="btn-finish secondary" onclick="dismissUnsaved('${edit.date}')">Dismiss</button></div></div>`);
             }
-            if (pz && pz.date === today && !isSaved(today, pz.day)) {
+            if (pz && DAYS.includes(pz.day) && pz.date === today && !isSaved(today, pz.day)) {
                 const at = new Date(pz.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
                 parts.push(`<div class="today-row"><p><strong>${dayNames[pz.day]} paused</strong> at ${at}. You were on ${exerciseLabel(pz.day, pz.index)}.${pz.hr ? ' Resume reconnects your strap.' : ''}</p>
                     <div class="finish-actions"><button class="btn-finish" onclick="resumeWorkout()">Resume ${dayNames[pz.day]}</button></div></div>`);
-            } else if (view && view.date === today && !isSaved(today, view.day)) {
+            } else if (view && DAYS.includes(view.day) && view.date === today && !isSaved(today, view.day)) {
                 parts.push(`<div class="today-row"><p><strong>${dayNames[view.day]} today</strong> · on ${exerciseLabel(view.day, view.index)}.</p>
-                    <div class="finish-actions"><button class="btn-finish secondary" onclick="pauseWorkout('${view.day}')">Pause workout</button></div></div>`);
+                    <div class="finish-actions"><button class="btn-finish" onclick="showTab('${view.day}')">Continue</button>
+                    <button class="btn-finish secondary" onclick="pauseWorkout('${view.day}')">Pause</button></div></div>`);
             }
             el.hidden = !parts.length;
             el.innerHTML = parts.join('');
@@ -1434,7 +1885,7 @@
 
         // Every exercise's Rest button mirrors the timer: countdown while it runs, "Time's up" after.
         function restRenderButtons() {
-            let label = REST_LABEL, cls = '';
+            let label = '', cls = ''; // '' = each button's own time, e.g. "Rest 2:00"
             if (rest.open) {
                 if (rest.state === 'done') { label = "Time's up"; cls = 'done'; }
                 else {
@@ -1448,7 +1899,7 @@
             document.querySelectorAll('.rest-start').forEach(b => {
                 b.classList.toggle('ticking', cls === 'ticking');
                 b.classList.toggle('done', cls === 'done');
-                b.querySelector('.rest-label').textContent = label;
+                b.querySelector('.rest-label').textContent = label || b.dataset.label;
             });
         }
 
@@ -1558,10 +2009,11 @@
             rest.open = true;
             rest.minimized = false;
             rest.el.hidden = false;
-            restStart(REST_SECONDS * 1000);
+            rest.baseMs = restFor(ex) * 1000; // this exercise's rest time (set in Settings)
+            restStart(rest.baseMs);
             restKeepAwake(true);
             // So Android's back gesture minimizes the timer instead of leaving the app
-            if (!wasOpen || !(history.state && history.state.restTimer)) history.pushState({ restTimer: true }, '');
+            if (!wasOpen || !(history.state && history.state.restTimer)) history.pushState(navState({ restTimer: true }), '');
         }
 
         // Minimize: the timer keeps running (and still buzzes); Rest buttons show the countdown.
@@ -1576,7 +2028,7 @@
             if (!rest.open || !rest.minimized) return;
             rest.minimized = false;
             rest.el.hidden = false;
-            history.pushState({ restTimer: true }, '');
+            history.pushState(navState({ restTimer: true }), '');
             restRender();
             restKick();
         }
@@ -1600,8 +2052,8 @@
         document.getElementById('rest_pause').addEventListener('click', restTogglePause);
         document.getElementById('rest_minus').addEventListener('click', () => restAdjust(-60000));
         document.getElementById('rest_plus').addEventListener('click', () => restAdjust(60000));
-        document.getElementById('rest_restart').addEventListener('click', () => restStart(REST_SECONDS * 1000));
-        window.addEventListener('popstate', () => { if (rest.open && !rest.minimized) restMinimize(true); });
+        document.getElementById('rest_restart').addEventListener('click', () => restStart(rest.baseMs || REST_DEFAULTS.big * 1000));
+        // (The back gesture is handled in one place, with the screens code near the end.)
         // Coming back to the app: catch up the clock and keep the screen on again.
         document.addEventListener('visibilitychange', () => {
             if (document.hidden || !rest.open) return;
@@ -1610,13 +2062,12 @@
             restTick();
         });
         // A reload while the timer was open leaves a stale history entry; neutralise it.
-        if (history.state && history.state.restTimer) history.replaceState(null, '');
+        if (history.state) history.replaceState(null, '');
 
         // ---------- Workout history (on this phone) ----------
         // Tapping "Save workout" stores one entry per date + day. Saving again the same day
         // replaces that entry. Each entry remembers whether it has reached Google Sheets yet.
         const HISTORY_KEY = 'workout_history';
-        const dayNames = { push: 'Push', pull: 'Pull', legs: 'Legs' };
 
         function loadHistory() {
             try { return JSON.parse(store.get(HISTORY_KEY, '[]')) || []; } catch (e) { return []; }
@@ -1636,10 +2087,12 @@
                 const set1Weight = loadWeight(ex, 1, defaultWeight(ex));
                 for (let s = 1; s <= setsOf(ex); s++) {
                     const weight = s === 1 ? set1Weight : loadWeight(ex, s, set1Weight);
-                    const reps = parseInt(loadSaved(ex, s, 'reps', 6)) || 0;
+                    const reps = parseInt(loadSaved(ex, s, 'reps', defaultReps(ex))) || 0;
                     const m = machineInfo(ex);
-                    rows.push({ exId: ex.id, exercise: ex.name, set: s, weight, unit: unitOf(ex), reps,
-                                machine: m ? m.name : '', handle: handleWeight(ex, weight) });
+                    const row = { exId: ex.id, exercise: ex.name, set: s, weight, unit: unitOf(ex), reps,
+                                  machine: m ? m.name : '', handle: handleWeight(ex, weight) };
+                    if (ex.assist) row.assist = true; // counterweight, so no estimated 1RM
+                    rows.push(row);
                 }
             });
             return rows;
@@ -1648,7 +2101,7 @@
         function finishCardHtml(day) {
             return `
             <div class="exercise-card finish-card">
-                <div class="card-head"><span>${dayHeads[day]}</span><span>Finish</span></div>
+                <div class="card-head"><span>${dayNames[day]}</span><span>Finish</span></div>
                 <div class="exercise-title">Finish workout</div>
                 <div class="finish-date" id="${day}_finish_date"></div>
                 <div class="finish-list" id="${day}_finish_list"></div>
@@ -1695,7 +2148,7 @@
             pauseBtn.hidden = true;
             const at = new Date(w.savedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
             let sheetsNote;
-            if (!sheetsUrl()) sheetsNote = 'Google Sheets isn\'t connected (see Info).';
+            if (!sheetsUrl()) sheetsNote = 'Google Sheets isn\'t connected (see Settings).';
             else if (isSent(w)) sheetsNote = 'Sent to Google Sheets.';
             else if (sheets.busy) sheetsNote = 'Sending to Google Sheets...';
             else if (!navigator.onLine) sheetsNote = 'Will send to Google Sheets when you\'re online.';
@@ -1722,7 +2175,7 @@
             const pz = loadJson(PAUSE_KEY);
             if (pz && pz.date === date && pz.day === day) clearPause();
             renderFinish(day);
-            renderTodayCard();
+            renderHome();
             sheetsFlush();
             summaryOpen(entry.id);
         }
@@ -1759,7 +2212,8 @@
                 handle: r.handle !== undefined ? r.handle : r.weight,
                 // Estimated 1-rep max (Epley) from the at-the-handle weight, so cable progress is
                 // comparable whichever machine you used
-                e1rm: r.reps > 0 ? Math.round((r.handle !== undefined ? r.handle : r.weight) * (1 + r.reps / 30) * 10) / 10 : ''
+                // (left blank for assisted pull-ups, where the number is counterweight)
+                e1rm: r.reps > 0 && !r.assist ? Math.round((r.handle !== undefined ? r.handle : r.weight) * (1 + r.reps / 30) * 10) / 10 : ''
             }));
         }
 
@@ -1783,13 +2237,18 @@
         }
 
         function sheetsDescribe() {
-            if (!sheetsUrl()) { sheetsSetStatus('Not connected.'); return; }
-            const pending = loadHistory().filter(w => !isSent(w)).length;
+            const sub = document.getElementById('sheets_sub');
+            if (!sheetsUrl()) { sheetsSetStatus('Not connected.'); sub.textContent = 'Not connected'; return; }
             const name = store.get('sheets_name', 'your sheet');
+            sub.textContent = 'Connected to ' + name;
+            const pw = loadHistory().filter(w => !isSent(w)).length;
+            const pk = loadWalks().filter(w => !isSent(w)).length;
             const last = store.get('sheets_last', '');
-            if (pending) {
-                sheetsSetStatus(`Connected to "${name}". ${pending} workout${pending > 1 ? 's' : ''} waiting to send` +
-                    (navigator.onLine ? '.' : ' (you\'re offline).'), '');
+            if (pw || pk) {
+                const what = [pw ? `${pw} workout${pw > 1 ? 's' : ''}` : '', pk ? `${pk} walk${pk > 1 ? 's' : ''}` : ''].filter(Boolean).join(' and ');
+                sheetsSetStatus(`Connected to "${name}". ${what} waiting to send` +
+                    (navigator.onLine ? '.' : ' (you\'re offline).') +
+                    (pk && sheets.noWalks ? ' Walks need the v10 script in your sheet (see SETUP.md).' : ''), '');
             } else {
                 sheetsSetStatus(`Connected to "${name}" ✓` + (last ? ` Last sent ${last}.` : ''), 'ok');
             }
@@ -1802,18 +2261,29 @@
             return 'Google Sheets replied with an error: ' + (err && err.message ? err.message : err);
         }
 
-        // Send every saved workout that isn't in the sheet yet, in one request.
+        // Send every saved workout and walk that isn't in the sheet yet, in one request.
         async function sheetsFlush() {
             if (sheets.busy || !sheetsUrl()) return;
             const pending = loadHistory().filter(w => !isSent(w));
-            if (!pending.length) { sheetsDescribe(); return; }
+            let pendingWalks = loadWalks().filter(w => !isSent(w));
+            // A script older than v10 has no Walks tab. It gets asked once per launch (in case
+            // you've updated it); after that, walks wait instead of being re-sent every time.
+            if (!pending.length && sheets.noWalks) pendingWalks = [];
+            if (!pending.length && !pendingWalks.length) { sheetsDescribe(); return; }
             if (!navigator.onLine) { sheetsDescribe(); return; }
             sheets.busy = true;
-            ['push', 'pull', 'legs'].forEach(renderFinish);
+            DAYS.forEach(renderFinish);
+            const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+            const rows = [].concat(...pending.map(sheetRows));
+            const hrRows = pending.map(sheetHr).filter(Boolean);
+            const walkRows = pendingWalks.map(sheetWalk);
+            const workoutsText = pending.length
+                ? `${plural(pending.length, 'workout')} (${plural(rows.length, 'set')}` + (hrRows.length ? `, ${hrRows.length} with heart rate` : '') + ')'
+                : '';
+            const walksText = pendingWalks.length ? plural(pendingWalks.length, 'walk') : '';
+            sheetsSetStatus(`Sending ${[workoutsText, walksText].filter(Boolean).join(' and ')}...`);
             try {
-                const rows = [].concat(...pending.map(sheetRows));
-                const hrRows = pending.map(sheetHr).filter(Boolean);
-                await sheetsPost({ rows, hr: hrRows });
+                const data = await sheetsPost({ rows, hr: hrRows, walks: walkRows });
                 // Mark exactly what was sent; anything re-saved in the meantime stays pending
                 const h = loadHistory();
                 pending.forEach(p => {
@@ -1821,14 +2291,36 @@
                     if (w && w.savedAt === p.savedAt) w.sent = p.savedAt;
                 });
                 saveHistory(h);
+                // Only a v10 script answers about walks; otherwise they stay waiting
+                const walksTaken = pendingWalks.length > 0 && !!(data && data.walks);
+                if (walksTaken) {
+                    const k = loadWalks();
+                    pendingWalks.forEach(p => {
+                        const w = k.find(x => x.id === p.id);
+                        if (w && w.savedAt === p.savedAt) w.sent = p.savedAt;
+                    });
+                    saveWalks(k);
+                }
+                sheets.noWalks = pendingWalks.length > 0 && !walksTaken;
+                if (data && data.version) store.set('sheets_ver', String(data.version));
                 store.set('sheets_last', new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }));
                 sheets.busy = false;
-                sheetsDescribe();
+                // Say what went and what the sheet did with it (the script reports rows added vs updated)
+                const name = store.get('sheets_name', 'your sheet');
+                const at = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+                const sent = [workoutsText, walksTaken ? walksText : ''].filter(Boolean).join(' and ');
+                let msg = sent ? `✓ Sent ${sent} to "${name}" at ${at}.` : '';
+                if (pending.length && data && typeof data.added === 'number') msg += ` Sheet: ${plural(data.added, 'new row')}, ${data.updated || 0} updated.`;
+                if (sheets.noWalks) {
+                    msg += (msg ? ' ' : '') + `${walksText} not sent: the script in your sheet is older than v10. ` +
+                           'Paste in the new Code.gs (see SETUP.md), then tap "Send everything saved again".';
+                }
+                sheetsSetStatus(msg, sheets.noWalks && !sent ? 'err' : 'ok');
             } catch (err) {
                 sheets.busy = false;
                 sheetsSetStatus(sheetsErrorText(err), 'err');
             }
-            ['push', 'pull', 'legs'].forEach(renderFinish);
+            DAYS.forEach(renderFinish);
         }
 
         sheetsEls.url.value = sheetsUrl();
@@ -1838,7 +2330,7 @@
                 store.set(SHEETS_URL_KEY, '');
                 try { localStorage.removeItem(SHEETS_URL_KEY); } catch (e) { /* fine */ }
                 sheetsDescribe();
-                ['push', 'pull', 'legs'].forEach(renderFinish);
+                DAYS.forEach(renderFinish);
                 return;
             }
             if (!looksLikeScriptUrl(u)) {
@@ -1851,6 +2343,8 @@
             try {
                 const data = await sheetsPost({ test: true });
                 store.set('sheets_name', data.sheet || 'your sheet');
+                store.set('sheets_ver', String(data.version || ''));
+                sheets.noWalks = false; // find out again whether the script takes walks
                 sheetsEls.connect.disabled = false;
                 sheetsDescribe();
                 sheetsFlush(); // send anything saved before you connected
@@ -1858,14 +2352,19 @@
                 sheetsEls.connect.disabled = false;
                 sheetsSetStatus(sheetsErrorText(err), 'err');
             }
-            ['push', 'pull', 'legs'].forEach(renderFinish);
+            DAYS.forEach(renderFinish);
         });
         sheetsEls.resend.addEventListener('click', () => {
             if (!sheetsUrl()) { sheetsSetStatus('Connect your Google Sheet first.', 'err'); return; }
-            const h = loadHistory();
-            if (!h.length) { sheetsSetStatus('No saved workouts yet. Save one from the last screen of a workout day.'); return; }
+            if (sheets.busy) { sheetsSetStatus('Still sending the last batch. Try again in a moment.'); return; }
+            if (!navigator.onLine) { sheetsSetStatus('You\'re offline. Try again with a connection.', 'err'); return; }
+            const h = loadHistory(), k = loadWalks();
+            if (!h.length && !k.length) { sheetsSetStatus('Nothing saved yet. Save a workout or a walk first.'); return; }
             h.forEach(w => { delete w.sent; });
             saveHistory(h);
+            k.forEach(w => { delete w.sent; });
+            saveWalks(k);
+            sheets.noWalks = false;
             sheetsFlush();
         });
         // Retry whenever a connection comes back or the app is reopened
@@ -1873,8 +2372,8 @@
         window.addEventListener('offline', sheetsDescribe);
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) return;
-            ['push', 'pull', 'legs'].forEach(renderFinish); // date/status may have changed
-            renderTodayCard();
+            DAYS.forEach(renderFinish); // date/status may have changed
+            renderHome();
             sheetsFlush();
         });
         window.addEventListener('load', () => { sheetsDescribe(); sheetsFlush(); });
@@ -1910,7 +2409,11 @@
                 document.getElementById('zone_' + i).addEventListener('change', () => {
                     const vals = [0, 1, 2, 3, 4].map(k => parseInt(document.getElementById('zone_' + k).value));
                     const ok = vals.every((v, k) => v >= 40 && v <= 230 && (k === 0 || v > vals[k - 1]));
-                    if (ok) { store.set(HR_ZONES_KEY, JSON.stringify(vals)); hrInfo('Zones saved.'); }
+                    if (ok) {
+                        store.set(HR_ZONES_KEY, JSON.stringify(vals));
+                        hrInfo('Zones saved.');
+                        document.getElementById('zones_sub').textContent = vals.join(' \u00b7 ') + ' bpm';
+                    }
                     else hrInfo('Each zone has to start higher than the one below it. Not saved.', 'err');
                 });
             }
@@ -1954,6 +2457,7 @@
         const HR_LIVE_KEY = 'hr_live';
         function hrLiveOn() { return store.get(HR_LIVE_KEY, '1') === '1'; }
         function hrRenderLive() {
+            walkRenderHr(); // the strap row on the Go for a Walk screen follows along
             const val = document.getElementById('hr_val');
             const state = hr.btn.dataset.state;
             const live = hrLiveOn() && state !== 'idle';
@@ -1990,6 +2494,8 @@
             }
         }
         function hrRecord(bpm) {
+            // A walk keeps its own recording, so it never ends up in the day's workout
+            if (walk.screen || walk.active) { walkHrRecord(bpm); return; }
             const now = Date.now();
             let s = hr.session || hrLoadSession();
             if (!s || s.date !== todayISO()) s = { date: todayISO(), segments: [] }; // a new day
@@ -2023,8 +2529,8 @@
             if (hr.btn.dataset.state !== 'recording') hrSetState('recording');
             else {
                 hrRenderLive();
-                const seg = hr.session.segments[hr.session.segments.length - 1];
-                if (seg.bpm.length % 15 === 0) hrDescribe();
+                const seg = hr.session && hr.session.segments[hr.session.segments.length - 1];
+                if (seg && seg.bpm.length % 15 === 0) hrDescribe();
             }
         }
 
@@ -2218,7 +2724,12 @@
             const h = w.hr;
             const W = 400, PAD = 22, SCALE = 2.7;
             const zoneRows = h ? [5, 4, 3, 2, 1].concat(h.inZone[0] > 0 ? [0] : []) : [];
-            const H = h ? 691 + zoneRows.length * 34 + 30 : 330; // 691 = layout incl. the grey band
+            const isWalk = w.type === 'walk';
+            const hasRoute = isWalk && !!w.path && w.path.some(line => line.length > 1);
+            // A walk has its distance, time and pace (and its route) above the heart rate part
+            const OFF = isWalk ? 92 + (hasRoute ? 172 : 0) : 0;
+            const H0 = h ? 691 + zoneRows.length * 34 + 30 : 330; // 691 = layout incl. the grey band
+            const H = H0 + OFF;
             canvas.width = Math.round(W * SCALE);
             canvas.height = Math.round(H * SCALE);
             const g = canvas.getContext('2d');
@@ -2241,11 +2752,12 @@
             };
 
             // Title and date
-            text(`${dayNames[w.day] || w.day} workout`, PAD, 62, `700 46px ${COND}`, '#ffffff');
+            text(isWalk ? (w.mode === 'outside' ? 'Outside walk' : 'Treadmill walk') : `${dayNames[w.day] || w.day} workout`, PAD, 62, `700 46px ${COND}`, '#ffffff');
             const day = new Date(w.date + 'T12:00:00').toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' });
             const t = ms => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
             const nSessions = h && h.sessions ? h.sessions.length : 1;
-            text(h ? `${day} · ${t(h.start)} – ${t(h.end)}` : day, PAD, 90, `500 17px ${SANS}`, '#bdbdbd');
+            const from = isWalk ? w.start : h && h.start, to = isWalk ? w.end : h && h.end;
+            text(from ? `${day} · ${t(from)} – ${t(to)}` : day, PAD, 90, `500 17px ${SANS}`, '#bdbdbd');
             // Draw a line of text no wider than maxW: shrink the font a little, then trim with an ellipsis
             const fitText = (str, x, y, size, color, maxW) => {
                 for (let sz = size; sz >= size - 2; sz--) {
@@ -2261,12 +2773,30 @@
                 return sa === sb && /^ [AP]M$/.test(sa) ? `${ta.slice(0, -3)}–${tb}` : `${ta}–${tb}`;
             };
 
+            // A walk: distance, time and pace, then the route
+            if (isWalk) {
+                const mi = w.distance ? w.distance / 1609.344 : 0;
+                const wstat = (x, value, unit, label, color) => {
+                    const wv = text(value, x, 142, `700 ${String(value).length > 5 ? 34 : 40}px ${COND}`, color || '#ffffff');
+                    if (unit) text(unit, x + wv + 5, 142, `600 17px ${SANS}`, '#ffffff');
+                    text(label, x, 164, `500 15px ${SANS}`, '#a8a8a8');
+                };
+                wstat(PAD, mi ? mi.toFixed(2) : '--', mi ? 'mi' : '', 'Distance', '#ffdd1f');
+                wstat(142, fmtDuration(w.duration).text, '', 'Time');
+                wstat(262, mi >= 0.05 ? fmtPace(w.duration / mi) : '--', mi >= 0.05 ? '/mi' : '', 'Pace');
+                if (hasRoute) {
+                    roundRect(g, PAD, 182, W - 2 * PAD, 160, 12); g.fillStyle = 'rgba(0,0,0,0.30)'; g.fill();
+                    walkDrawRoute(g, w.path, PAD, 182, W - 2 * PAD, 160, { pad: 18, width: 3.5, small: true });
+                }
+                g.translate(0, OFF); // everything below sits under the walk's own part
+            }
+
             // Heart rate: average and max
             text('Heart rate', PAD, 140, `700 36px ${COND}`, '#ffffff');
             if (!h) {
                 g.font = `400 18px ${SANS}`; g.fillStyle = '#bdbdbd'; g.textAlign = 'left';
                 // Word-wrap to the card width
-                const words = 'No heart rate was recorded for this workout. Tap the heart in the top bar before your next workout to record it.'.split(' ');
+                const words = `No heart rate was recorded for this ${isWalk ? 'walk' : 'workout'}. Tap the heart in the top bar before your next one to record it.`.split(' ');
                 let line = '', ly = 186;
                 words.forEach(word => {
                     const test = line ? line + ' ' + word : word;
@@ -2274,7 +2804,7 @@
                     else line = test;
                 });
                 if (line) g.fillText(line, PAD, ly);
-                text('PPL Workout', W - PAD, H - 16, `600 14px ${COND}`, '#777777', 'right');
+                text('PPL Workout', W - PAD, H0 - 16, `600 14px ${COND}`, '#777777', 'right');
                 return;
             }
             const stat = (x, value, label) => {
@@ -2385,7 +2915,7 @@
                 text(fmtDuration(sec).text, W - PAD, cy + 7, `600 21px ${COND}`, '#ffffff', 'right');
                 y += 34;
             });
-            text('PPL Workout', W - PAD, H - 14, `600 14px ${COND}`, '#777777', 'right');
+            text('PPL Workout', W - PAD, H0 - 14, `600 14px ${COND}`, '#777777', 'right');
         }
 
         const sum = {
@@ -2396,12 +2926,13 @@
             workout: null
         };
         async function summaryOpen(id) {
-            const w = loadHistory().find(x => x.id === id);
+            const w = findEntry(id); // a workout or a walk
             if (!w) return;
             sum.workout = w;
+            document.getElementById('sum_kicker').textContent = w.type === 'walk' ? 'Walk summary' : 'Workout summary';
             await drawSummary(sum.canvas, w);
             sum.el.hidden = false;
-            if (!sum.open) history.pushState({ summary: true }, ''); // back gesture closes it
+            if (!sum.open) history.pushState(navState({ summary: true }), ''); // back gesture closes it
             sum.open = true;
         }
         function summaryClose(fromBack) {
@@ -2413,7 +2944,7 @@
         function summaryFile() {
             return new Promise(resolve => sum.canvas.toBlob(blob => {
                 const w = sum.workout;
-                resolve(new File([blob], `${w.date}-${w.day}-workout.png`, { type: 'image/png' }));
+                resolve(new File([blob], w.type === 'walk' ? `${w.date}-walk.png` : `${w.date}-${w.day}-workout.png`, { type: 'image/png' }));
             }, 'image/png'));
         }
         // Share sheet (Messages, Drive, Quick Share...) when the phone supports sharing images
@@ -2436,7 +2967,6 @@
             setTimeout(() => URL.revokeObjectURL(a.href), 10000);
         });
         document.getElementById('sum_close').addEventListener('click', () => summaryClose(false));
-        window.addEventListener('popstate', () => summaryClose(true));
 
         // Heart rate summary row for the "Heart Rate" tab in Google Sheets
         function sheetHr(w) {
@@ -2453,9 +2983,11 @@
         renderZoneInputs();
         hrDescribe();
         const hrLiveToggle = document.getElementById('hr_live_toggle');
-        hrLiveToggle.checked = hrLiveOn();
-        hrLiveToggle.addEventListener('change', () => {
-            store.set(HR_LIVE_KEY, hrLiveToggle.checked ? '1' : '0');
+        hrLiveToggle.setAttribute('aria-checked', hrLiveOn());
+        hrLiveToggle.addEventListener('click', () => {
+            const on = !hrLiveOn();
+            store.set(HR_LIVE_KEY, on ? '1' : '0');
+            hrLiveToggle.setAttribute('aria-checked', on);
             hrRenderLive();
         });
 
@@ -2478,10 +3010,11 @@
             document.getElementById('install_card').classList.remove('visible');
         });
 
-        // ---------- PWA: offline support ----------
+        // ---------- PWA: offline support and updates ----------
+        let swReg = null;
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('sw.js').catch(() => { /* not available here */ });
+                navigator.serviceWorker.register('sw.js').then(r => { swReg = r; }).catch(() => { /* not available here */ });
             });
             // When an updated version installs, reload once so it shows immediately.
             let hadController = !!navigator.serviceWorker.controller;
@@ -2490,6 +3023,827 @@
                 hadController = true;
             });
         }
+
+        // "Check for update": asks the server which version it has (the cache name in sw.js),
+        // and if it's newer, installs it and reloads. The version here and CACHE in sw.js must match.
+        const updateBtn = document.getElementById('update_btn');
+        const updateStatus = document.getElementById('update_status');
+        function setUpdateStatus(text, kind) {
+            updateStatus.textContent = text;
+            updateStatus.hidden = !text;
+            updateStatus.className = 'update-status' + (kind ? ' ' + kind : '');
+        }
+        function appVersion() { return parseFloat((document.getElementById('app_version').textContent.match(/[\d.]+/) || ['0'])[0]); }
+        updateBtn.addEventListener('click', async () => {
+            if (!navigator.onLine) { setUpdateStatus('You\'re offline. Try again with a connection.', 'err'); return; }
+            updateBtn.disabled = true;
+            setUpdateStatus('Checking...');
+            try {
+                const res = await fetch('sw.js?check=' + Date.now(), { cache: 'no-store' });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const m = (await res.text()).match(/ppl-workout-v([\d.]+)/);
+                const server = m ? parseFloat(m[1]) : NaN;
+                const mine = appVersion();
+                if (!(server > mine)) {
+                    setUpdateStatus(`You have the latest version (${document.getElementById('app_version').textContent.replace('Version ', '')}).`, 'ok');
+                } else {
+                    setUpdateStatus(`Version ${m[1]} is available. Updating...`);
+                    if (swReg) await swReg.update(); // the new version takes over and the page reloads
+                    setTimeout(() => window.location.reload(), 8000); // in case it was already installed
+                    return; // button stays disabled; the page is about to reload
+                }
+            } catch (e) {
+                setUpdateStatus('Couldn\'t reach the server. Check your connection.', 'err');
+            }
+            updateBtn.disabled = false;
+        });
+
+        // ---------- Screens: Home, the four days, Go for a Walk, Summary, Settings ----------
+        // Home is the bottom of the back stack: the Home button and Android's back gesture
+        // return to it from any other screen instead of leaving the app.
+        const SCREEN_TITLES = { home: 'Workout', walk: 'Go for a Walk', log: 'Summary', settings: 'Settings' };
+        let currentTab = 'home';
+        let cardObserver = null;
+
+        // History state for the screen you're on (plus anything layered over it)
+        function navState(extra) {
+            const s = Object.assign({}, extra);
+            if (currentTab !== 'home') s.screen = currentTab;
+            return s;
+        }
+        function setNavTitle() {
+            let t = SCREEN_TITLES[currentTab] || dayNames[currentTab] || 'Workout';
+            if (currentTab === 'walk' && walk.active) t = walk.mode === 'outside' ? 'Outside walk' : 'Treadmill walk';
+            document.getElementById('nav_title').textContent = t;
+        }
+
+        function showTab(tabId, fromHistory) {
+            if (!document.getElementById(tabId) || !document.getElementById(tabId).classList.contains('tab-content')) tabId = 'home';
+            const prev = currentTab;
+            currentTab = tabId;
+            const isDay = DAYS.includes(tabId);
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.toggle('active', t.id === tabId));
+            // Snap one exercise at a time on workout days; Home and Go for a Walk fill the screen.
+            document.documentElement.classList.toggle('snap', isDay);
+            document.documentElement.classList.toggle('fill', tabId === 'home' || tabId === 'walk');
+            navBar.classList.toggle('at-home', tabId === 'home');
+            document.getElementById('home_btn').hidden = tabId === 'home';
+            setNavTitle();
+            if (!fromHistory && tabId !== prev && tabId !== 'home') {
+                if (prev === 'home') history.pushState({ screen: tabId }, '');
+                else history.replaceState({ screen: tabId }, '');
+            }
+            if (prev === 'walk' && tabId !== 'walk') walkLeave();
+            window.scrollTo(0, 0);
+            if (isDay) {
+                // Coming back to a day you paused, or one you were in the middle of, returns
+                // to the exercise you were on.
+                const today = todayISO();
+                const pz = loadJson(PAUSE_KEY), view = loadJson(VIEW_KEY);
+                renderDay(tabId);
+                if (pz && pz.date === today && pz.day === tabId) {
+                    clearPause();
+                    scrollToExercise(tabId, pz.index);
+                } else if (view && view.date === today && view.day === tabId && view.index > 0 && !isSaved(today, tabId)) {
+                    scrollToExercise(tabId, view.index);
+                }
+            }
+            if (tabId === 'home') renderHome();
+            if (tabId === 'log') renderLog();
+            if (tabId === 'settings') renderSettings();
+            if (tabId === 'walk') walkEnter();
+        }
+        function goHome() {
+            if (currentTab === 'home') { renderHome(); return; }
+            if (history.state && history.state.screen) history.back(); // popstate (below) shows Home
+            else showTab('home', true);
+        }
+        function activeDay() { return DAYS.includes(currentTab) ? currentTab : null; }
+
+        window.addEventListener('popstate', e => {
+            const st = e.state || {};
+            // Locked for your pocket, or deciding how to finish a walk: stay put
+            if (walk.locked || walk.sheet) {
+                if (walk.sheet) walkFinishClose();
+                history.pushState(navState(), '');
+                return;
+            }
+            if (sum.open && !st.summary) summaryClose(true);
+            if (rest.open && !rest.minimized && !st.restTimer) restMinimize(true);
+            const target = st.screen || 'home';
+            if (target !== currentTab) showTab(target, true);
+        });
+
+        // Draw one day's exercise cards. Only the open day is on the page at a time, because
+        // Seated Leg Curls are on two days and each readout's id is the exercise's id.
+        function renderDay(day) {
+            DAYS.forEach(d => { if (d !== day) document.getElementById(d + '_content').innerHTML = ''; });
+            document.getElementById(day + '_content').innerHTML = exercises[day]
+                .map((ex, i, all) => generateCardHtml(ex, day, i + 1, all.length)).join('')
+                + finishCardHtml(day);
+            exercises[day].forEach(loadExercise);
+            renderFinish(day);
+            rest.btnLabel = null; // new buttons: a rest that's still running shows its countdown on them
+            restRenderButtons();
+            // Remember which exercise is on screen, so Pause knows where you were
+            if ('IntersectionObserver' in window) {
+                if (cardObserver) cardObserver.disconnect();
+                cardObserver = new IntersectionObserver(entries => {
+                    entries.forEach(en => {
+                        if (!en.isIntersecting || currentTab !== day) return;
+                        noteView(day, [...document.querySelectorAll('#' + day + ' .exercise-card')].indexOf(en.target));
+                    });
+                }, { threshold: 0.6 });
+                document.querySelectorAll('#' + day + ' .exercise-card').forEach(c => cardObserver.observe(c));
+            }
+        }
+
+        // ---------- Home ----------
+        function isoOf(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+        function fmtShortDate(iso) {
+            return new Date(iso + 'T12:00:00').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+        }
+        // The day after the last one you saved, in the order Push A, Pull A, Push B, Pull B
+        function nextDay() {
+            const h = loadHistory().filter(w => DAYS.includes(w.day))
+                .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.savedAt - b.savedAt));
+            if (!h.length) return DAYS[0];
+            return DAYS[(DAYS.indexOf(h[h.length - 1].day) + 1) % DAYS.length];
+        }
+        const ICON_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+        const ICON_WALK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="M13 8l-3 4 3 3v6M10 12l-3 1M13 9l3 3 3 1M10 17l-3 4"/></svg>';
+        const ICON_LIFT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/></svg>';
+        const ICON_CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+
+        function renderHome() {
+            renderTodayCard();
+            const today = todayISO();
+            const hist = loadHistory(), walks = loadWalks();
+            document.getElementById('week_date').textContent = fmtShortDate(today);
+            // This week, Monday to Sunday: a tick for a workout, a walker for a walk-only day
+            const now = new Date();
+            let days = '';
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7) + i);
+                const iso = isoOf(d);
+                const did = hist.filter(w => w.date === iso).map(w => dayNames[w.day] || w.day);
+                const walked = walks.some(w => w.date === iso);
+                const name = d.toLocaleDateString([], { weekday: 'long' });
+                let cls = '', label = name + ': ', inner = '';
+                if (did.length) { cls = ' done'; label += did.join(' and ') + ' done' + (walked ? ', plus a walk' : ''); inner = ICON_CHECK; }
+                else if (walked) { cls = ' walked'; label += 'walk done'; inner = ICON_WALK; }
+                else label += iso === today ? 'nothing yet' : iso < today ? 'rest' : 'to come';
+                if (iso === today) { cls += ' today'; label += ' (today)'; }
+                days += `<div class="week-day${cls}"><span aria-hidden="true">${name.charAt(0)}</span><span class="week-dot" role="img" aria-label="${label}">${inner}</span></div>`;
+            }
+            document.getElementById('week_days').innerHTML = days;
+
+            const next = nextDay();
+            document.getElementById('week_next').textContent = dayNames[next];
+            document.getElementById('day_grid').innerHTML = DAYS.map(day => {
+                const last = hist.filter(w => w.day === day).map(w => w.date).sort().pop();
+                let sub = !last ? 'Not done yet' : last === today ? 'Done today' : 'Last: ' + fmtShortDate(last);
+                if (day === next && last !== today) sub = 'Up next';
+                return `<button class="day-tile${day === next ? ' next' : ''}" onclick="showTab('${day}')"><span class="t-name">${dayNames[day]}</span><span class="t-sub">${sub}</span></button>`;
+            }).join('');
+            walkRenderTile();
+        }
+
+        // ---------- Summary: every saved workout and walk, newest first ----------
+        let logFilter = 'all';
+        function setLogFilter(f) { logFilter = f; renderLog(); }
+        function findEntry(id) {
+            return loadHistory().find(x => x.id === id) || loadWalks().find(x => x.id === id) || null;
+        }
+        function renderLog() {
+            const hist = loadHistory(), walks = loadWalks();
+            const now = new Date();
+            const from = isoOf(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6));
+            const walks7 = walks.filter(w => w.date >= from);
+            document.getElementById('tot_workouts').textContent = hist.filter(w => w.date >= from).length;
+            document.getElementById('tot_walks').textContent = walks7.length;
+            const miles = walks7.reduce((a, w) => a + (w.distance || 0), 0) / MI;
+            document.getElementById('tot_miles').textContent = miles ? miles.toFixed(1) : '0';
+            document.querySelectorAll('#log .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.filter === logFilter));
+
+            const items = [];
+            if (logFilter !== 'walk') hist.forEach(w => items.push({ w, at: (w.hr && w.hr.start) || w.savedAt || 0 }));
+            if (logFilter !== 'workout') walks.forEach(w => items.push({ w, at: w.start || w.savedAt || 0 }));
+            items.sort((a, b) => (a.w.date < b.w.date ? 1 : a.w.date > b.w.date ? -1 : (b.at - a.at) || ((b.w.savedAt || 0) - (a.w.savedAt || 0))));
+            const list = document.getElementById('log_list');
+            if (!items.length) {
+                list.innerHTML = `<div class="log-empty">${logFilter === 'walk' ? 'No walks saved yet.' : logFilter === 'workout' ? 'No workouts saved yet.' : 'Nothing saved yet. Finish a workout or a walk and it shows up here.'}</div>`;
+                return;
+            }
+            list.innerHTML = items.map(({ w }) => {
+                const isWalk = w.type === 'walk';
+                const parts = [];
+                if (isWalk) {
+                    if (w.distance) parts.push((w.distance / MI).toFixed(2) + ' mi');
+                    parts.push(fmtDuration(w.duration).text);
+                } else if (w.hr) parts.push(Math.round(w.hr.duration / 60) + ' min');
+                if (w.hr) parts.push('avg ' + w.hr.avg + ' bpm');
+                if (!isWalk) parts.push((w.rows || []).length + ' sets');
+                const name = isWalk ? (w.mode === 'outside' ? 'Walk, outside' : 'Walk, treadmill') : (dayNames[w.day] || w.day);
+                return `<button class="log-row" onclick="summaryOpen('${w.id}')">
+                    <span class="log-ico${isWalk ? ' walk' : ''}">${isWalk ? ICON_WALK : ICON_LIFT}</span>
+                    <span class="log-main">
+                        <span class="log-top"><span class="log-name">${name}</span><span class="log-date">${fmtShortDate(w.date)}</span></span>
+                        <span class="log-sub">${parts.join(' &middot; ')}</span>
+                    </span>${ICON_CHEV}
+                </button>`;
+            }).join('');
+        }
+
+        // ---------- Settings ----------
+        const ICON_MINUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>';
+        const ICON_PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>';
+        function renderRestSettings() {
+            document.getElementById('rest_settings').innerHTML = REST_TIERS.map(t => `
+                <div class="rest-row">
+                    <div class="row-main"><div class="row-title">${t.name}</div><div class="row-sub">${t.sub}</div></div>
+                    <button class="step-btn" id="rs_minus_${t.id}" aria-label="${t.name}: 15 seconds less" onclick="stepRest('${t.id}', -15)">${ICON_MINUS}</button>
+                    <div class="step-val" id="rs_val_${t.id}"></div>
+                    <button class="step-btn" id="rs_plus_${t.id}" aria-label="${t.name}: 15 seconds more" onclick="stepRest('${t.id}', 15)">${ICON_PLUS}</button>
+                </div>`).join('');
+            REST_TIERS.forEach(t => showRest(t.id));
+        }
+        function showRest(tier) {
+            const v = restSeconds(tier);
+            document.getElementById('rs_val_' + tier).textContent = fmtRest(v);
+            document.getElementById('rs_minus_' + tier).disabled = v <= REST_MIN;
+            document.getElementById('rs_plus_' + tier).disabled = v >= REST_MAX;
+        }
+        function stepRest(tier, delta) {
+            store.set('rest_' + tier, Math.max(REST_MIN, Math.min(REST_MAX, restSeconds(tier) + delta)));
+            showRest(tier);
+        }
+        function renderSettings() {
+            renderRestSettings();
+            document.getElementById('zones_sub').textContent = hrZones().join(' · ') + ' bpm';
+            sheetsDescribe();
+        }
+
+        // ---------- Go for a Walk ----------
+        // Treadmill: time, heart rate and time in each zone; you type the distance in at the end.
+        // Outside: the same, plus your route and distance from GPS. A web app only gets GPS and
+        // Bluetooth while it is on screen, so the screen stays on for the whole walk; "Lock for
+        // pocket" blacks it out and ignores touches until you slide to unlock.
+        const WALKS_KEY = 'walk_history', WALK_ACTIVE_KEY = 'walk_active';
+        const MI = 1609.344, FT = 0.3048;
+        const WALK_MAX_ACC = 35;    // metres: ignore GPS fixes vaguer than this
+        const WALK_MIN_STEP = 5;    // metres: smaller moves are GPS jitter, not steps
+        const WALK_MAX_SPEED = 4;   // m/s (about 9 mph): faster than this is a GPS jump
+        const WALK_SMOOTH = 0.35;   // how much each new fix moves the smoothed position (1 = no smoothing)
+
+        function loadWalks() {
+            try { return JSON.parse(store.get(WALKS_KEY, '[]')) || []; } catch (e) { return []; }
+        }
+        function saveWalks(list) { store.set(WALKS_KEY, JSON.stringify(list)); }
+        function walkEl(id) { return document.getElementById(id); }
+        function walkElapsedMs() { return walk.movedMs + (walk.runFrom ? Date.now() - walk.runFrom : 0); }
+        function walkLockPref() { return store.get('walk_lock', '1') === '1'; }
+        function fmtPace(secPerMile) {
+            const s = Math.round(secPerMile);
+            return Math.floor(s / 60) + ':' + pad2(s % 60);
+        }
+        function fmtZoneTime(sec) { return Math.floor(sec / 60) + ':' + pad2(sec % 60); }
+
+        // --- Before the walk ---
+        function walkSetMode(mode) {
+            if (walk.active) return;
+            walk.mode = mode === 'treadmill' ? 'treadmill' : 'outside';
+            store.set('walk_mode', walk.mode);
+            walkRenderSetup();
+            if (walk.mode === 'outside') walkGpsStart(); else walkGpsStop();
+        }
+        function walkToggleLockPref() {
+            store.set('walk_lock', walkLockPref() ? '0' : '1');
+            walkRenderSetup();
+        }
+        function walkRenderSetup() {
+            const el = walkEl('walk');
+            el.dataset.mode = walk.mode;
+            el.dataset.phase = walk.active ? 'tracking' : 'setup';
+            el.dataset.paused = walk.paused ? 'true' : 'false';
+            walkEl('walk_mode_outside').setAttribute('aria-pressed', walk.mode === 'outside');
+            walkEl('walk_mode_treadmill').setAttribute('aria-pressed', walk.mode === 'treadmill');
+            walkEl('walk_lock_pref').setAttribute('aria-checked', walkLockPref());
+            walkEl('walk_pause_label').textContent = walk.paused ? 'Resume' : 'Pause';
+            walkRenderHr();
+            walkRenderGps();
+        }
+        // The strap row on the setup screen mirrors the heart in the top bar
+        function walkRenderHr() {
+            const st = walkEl('walk_hr_state'), val = walkEl('walk_hr_val'), btn = walkEl('walk_hr_btn');
+            if (!('bluetooth' in navigator)) {
+                st.textContent = 'This browser can\'t connect to Bluetooth';
+                btn.hidden = true; val.hidden = true;
+                return;
+            }
+            const state = hr.btn.dataset.state;
+            const on = state === 'recording' && hr.lastBpm > 0;
+            const name = (hr.device && hr.device.name) || 'Strap';
+            st.textContent = on ? name + ' connected'
+                : state === 'connecting' ? 'Connecting...'
+                : state === 'lost' ? 'Lost the signal. Reconnecting...'
+                : 'Not connected (optional)';
+            val.hidden = !on;
+            btn.hidden = state !== 'idle';
+            if (on) val.innerHTML = `${hr.lastBpm}<small>bpm</small>`;
+        }
+        function walkConnectStrap() { if (hr.device) hrResume(); else hrStart(); }
+
+        // --- GPS ---
+        function walkGpsStart() {
+            if (walk.watchId !== null) return;
+            if (!('geolocation' in navigator)) { walk.gpsState = 'unavailable'; walkRenderGps(); return; }
+            walk.gpsState = 'waiting';
+            walkRenderGps();
+            walk.watchId = navigator.geolocation.watchPosition(walkOnPos, walkOnPosError,
+                { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+        }
+        function walkGpsStop() {
+            if (walk.watchId !== null) {
+                try { navigator.geolocation.clearWatch(walk.watchId); } catch (e) { /* gone */ }
+                walk.watchId = null;
+            }
+            if (walk.gpsState !== 'denied' && walk.gpsState !== 'unavailable') walk.gpsState = 'off';
+        }
+        function walkOnPosError(err) {
+            if (err && err.code === 1) {            // you said no to the location prompt
+                walkGpsStop();
+                walk.gpsState = 'denied';
+            } else if (walk.gpsState !== 'denied') {
+                walk.gpsState = 'waiting';          // no fix yet, or lost it: the phone keeps trying
+            }
+            walkRenderGps();
+        }
+        function walkGpsText() {
+            const ft = walk.acc != null ? Math.round(walk.acc / FT) : 0;
+            switch (walk.gpsState) {
+                case 'ok': return { text: `Ready, accurate to ${ft} ft`, chip: `GPS ±${ft} ft`, ok: true };
+                case 'weak': return { text: `Weak signal (±${ft} ft). It improves out in the open.`, chip: `Weak GPS ±${ft} ft`, warn: true };
+                case 'denied': return { text: 'Location is blocked. Allow it for this app in your phone’s settings.', chip: 'Location blocked', warn: true };
+                case 'unavailable': return { text: 'This browser has no GPS.', chip: 'No GPS', warn: true };
+                case 'off': return { text: 'Off', chip: 'GPS off' };
+                default: return { text: 'Finding your location...', chip: 'Finding GPS...' };
+            }
+        }
+        function walkRenderGps() {
+            const g = walkGpsText();
+            const st = walkEl('walk_gps_state');
+            st.textContent = g.text;
+            st.classList.toggle('warn', !!g.warn);
+            walkEl('walk_gps_ok').toggleAttribute('hidden', !g.ok);
+            const chip = walkEl('walk_gps_chip');
+            chip.textContent = g.chip;
+            chip.classList.toggle('warn', !!g.warn);
+            let msg = '';
+            if (walk.active && !walk.path.length) {
+                msg = walk.gpsState === 'denied' || walk.gpsState === 'unavailable'
+                    ? 'No GPS, so no route or distance. Time and heart rate still record.'
+                    : walk.paused ? 'Paused' : 'Waiting for GPS...';
+            }
+            walkEl('walk_map_msg').textContent = msg;
+        }
+        // Metres between two points (haversine)
+        function walkMeters(a, b) {
+            const R = 6371000, rad = Math.PI / 180;
+            const dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad;
+            const s = Math.pow(Math.sin(dLat / 2), 2) + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.pow(Math.sin(dLon / 2), 2);
+            return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
+        }
+        function walkOnPos(p) {
+            const c = p.coords;
+            walk.acc = c.accuracy;
+            walk.gpsState = c.accuracy <= WALK_MAX_ACC ? 'ok' : 'weak';
+            if (!walk.active || walk.paused || walk.mode !== 'outside' || c.accuracy > WALK_MAX_ACC) { walkRenderGps(); return; }
+            const raw = { lat: c.latitude, lon: c.longitude, t: Date.now() };
+            const point = f => [Math.round(f.lat * 1e5) / 1e5, Math.round(f.lon * 1e5) / 1e5];
+            const sm = walk.smooth;
+            if (!walk.last || !sm || walk.newSeg) {
+                // First fix, or the first after a pause: start a new line, add no distance
+                walk.smooth = raw;
+                walk.last = raw;
+                walk.newSeg = false;
+                walk.path.push([point(raw)]);
+            } else {
+                // 1. A fix that's impossibly far from where you were is a GPS jump: skip it. If it
+                //    keeps up for half a minute you moved some other way, so carry on from there
+                //    as a new line without counting the gap.
+                const gap = (raw.t - sm.t) / 1000;
+                if (walkMeters(sm, raw) > WALK_MAX_SPEED * Math.max(gap, 1) + 15) {
+                    if (gap > 30) { walk.smooth = raw; walk.last = raw; walk.path.push([point(raw)]); walkDraw(); }
+                    walkRenderGps();
+                    return;
+                }
+                // 2. Smooth out second-to-second GPS jitter (no smoothing across a gap in fixes)
+                const k = gap > 10 ? 1 : WALK_SMOOTH;
+                walk.smooth = { lat: sm.lat + k * (raw.lat - sm.lat), lon: sm.lon + k * (raw.lon - sm.lon), t: raw.t };
+                // 3. Count it once you've really moved: standing still adds nothing
+                const d = walkMeters(walk.last, walk.smooth);
+                if (d < Math.max(WALK_MIN_STEP, c.accuracy * 0.5)) { walkRenderGps(); return; }
+                walk.dist += d;
+                walk.path[walk.path.length - 1].push(point(walk.smooth));
+                walk.last = walk.smooth;
+            }
+            walkRenderGps();
+            walkDraw();
+            walkRenderLive();
+        }
+
+        // Draw a route into a box of a canvas. Returns pixels per metre (0 if nothing to draw).
+        function walkDrawRoute(g, path, x, y, w, h, opt) {
+            const pts = [].concat(...path);
+            if (!pts.length) return 0;
+            const lat0 = pts[0][0], lon0 = pts[0][1];
+            const kx = 111320 * Math.cos(lat0 * Math.PI / 180), ky = 110540; // metres per degree here
+            const P = p => [(p[1] - lon0) * kx, (p[0] - lat0) * ky];
+            let minX = 0, maxX = 0, minY = 0, maxY = 0;
+            pts.forEach(p => {
+                const q = P(p);
+                minX = Math.min(minX, q[0]); maxX = Math.max(maxX, q[0]);
+                minY = Math.min(minY, q[1]); maxY = Math.max(maxY, q[1]);
+            });
+            const minSpan = opt.minSpan || 120; // don't zoom in on the first few steps
+            const s = Math.min((w - 2 * opt.pad) / Math.max(maxX - minX, minSpan), (h - 2 * opt.pad) / Math.max(maxY - minY, minSpan));
+            const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+            const X = q => x + w / 2 + (q[0] - cx) * s, Y = q => y + h / 2 - (q[1] - cy) * s;
+            g.save();
+            g.strokeStyle = '#4CAF50'; g.lineWidth = opt.width || 5; g.lineCap = 'round'; g.lineJoin = 'round';
+            path.forEach(seg => {
+                if (seg.length < 2) return;
+                g.beginPath();
+                seg.forEach((p, i) => { const q = P(p); if (i) g.lineTo(X(q), Y(q)); else g.moveTo(X(q), Y(q)); });
+                g.stroke();
+            });
+            const dot = (p, r, fill, lw) => {
+                const q = P(p);
+                g.beginPath(); g.arc(X(q), Y(q), r, 0, Math.PI * 2);
+                g.fillStyle = fill; g.fill();
+                g.strokeStyle = '#ffffff'; g.lineWidth = lw; g.stroke();
+            };
+            const end = pts[pts.length - 1];
+            if (opt.halo) {
+                const q = P(end);
+                g.beginPath(); g.arc(X(q), Y(q), 18, 0, Math.PI * 2);
+                g.fillStyle = 'rgba(76,175,80,0.25)'; g.fill();
+            }
+            dot(pts[0], opt.small ? 4 : 7, '#121212', opt.small ? 2 : 3);    // where you started
+            dot(end, opt.small ? 5 : 8, '#4CAF50', opt.small ? 2 : 3);       // where you are / finished
+            g.restore();
+            return s;
+        }
+        const WALK_SCALES = [[30.48, '100 ft'], [76.2, '250 ft'], [152.4, '500 ft'], [402.336, '0.25 mi'], [804.672, '0.5 mi'], [1609.344, '1 mi'], [3218.688, '2 mi'], [8046.72, '5 mi']];
+        function walkDraw() {
+            if (currentTab !== 'walk' || !walk.active || walk.mode !== 'outside') return;
+            const cv = walkEl('walk_canvas');
+            const box = cv.getBoundingClientRect();
+            if (!box.width || !box.height) return;
+            const dpr = Math.min(window.devicePixelRatio || 1, 3);
+            const W = Math.round(box.width), H = Math.round(box.height);
+            if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+                cv.width = Math.round(W * dpr);
+                cv.height = Math.round(H * dpr);
+            }
+            const g = cv.getContext('2d');
+            g.setTransform(dpr, 0, 0, dpr, 0, 0);
+            g.clearRect(0, 0, W, H);
+            const s = walkDrawRoute(g, walk.path, 0, 0, W, H, { pad: 30, halo: true });
+            // Scale bar: the longest round distance that fits in about 90 px
+            let pick = null;
+            if (s) WALK_SCALES.forEach(c => { if (c[0] * s <= 90) pick = c; });
+            walkEl('walk_scale_label').textContent = pick ? pick[1] : '';
+            walkEl('walk_scale_bar').style.width = pick ? Math.round(pick[0] * s) + 'px' : '0';
+        }
+
+        // --- Heart rate during a walk (kept apart from the day's workout recording) ---
+        function walkHrRecord(bpm) {
+            if (!walk.active || walk.paused) { walk.hrBreak = true; return; }
+            const now = Date.now();
+            const s = walk.hrSession || (walk.hrSession = { date: isoOf(new Date(walk.startedAt)), segments: [] });
+            let seg = s.segments[s.segments.length - 1];
+            const lastAt = seg ? seg.start + (seg.bpm.length - 1) * 1000 : 0;
+            // After a pause, or a minute with no readings, carry on in a new stretch
+            if (!seg || walk.hrBreak || now - lastAt > 60000) {
+                seg = { start: now, bpm: [] };
+                s.segments.push(seg);
+                walk.hrBreak = false;
+            }
+            const i = Math.round((now - seg.start) / 1000);
+            while (seg.bpm.length < i) seg.bpm.push(0);
+            seg.bpm[i] = bpm;
+        }
+        // Average, max and seconds in each zone so far: [below zone 1, zone 1 ... zone 5].
+        // Counts the same way as the saved summary (short gaps between readings are bridged).
+        function walkHrStats() {
+            const inZone = [0, 0, 0, 0, 0, 0];
+            let sum = 0, n = 0, max = 0;
+            const zones = hrZones();
+            ((walk.hrSession && walk.hrSession.segments) || []).forEach(seg => {
+                let prev = 0, since = 99;
+                for (let i = 0; i < seg.bpm.length; i++) {
+                    let b = seg.bpm[i];
+                    if (b) { prev = b; since = 0; } else if (++since <= 5) b = prev;
+                    if (!b) continue;
+                    sum += b; n++;
+                    if (b > max) max = b;
+                    inZone[zoneOf(b, zones)]++;
+                }
+            });
+            return { avg: n ? Math.round(sum / n) : 0, max, inZone };
+        }
+
+        // --- During the walk ---
+        function walkRenderLive() {
+            if (!walk.active) return;
+            const sec = walkElapsedMs() / 1000;
+            const clock = fmtDuration(sec).text;
+            const mi = walk.dist / MI;
+            const state = hr.btn.dataset.state;
+            const bpm = state === 'recording' && hr.lastBpm > 0 ? hr.lastBpm : 0;
+            const zones = hrZones();
+            const z = bpm ? zoneOf(bpm, zones) : -1;                    // -1 = no reading
+            const color = z > 0 ? ZONE_COLORS[z - 1] : '#757575';
+            const stats = walkHrStats();
+            const bpmHtml = v => (v ? `${v}<small>bpm</small>` : '--');
+            const long = clock.length > 5; // an hour or more
+            walkEl('walk_time_t').classList.toggle('long', long);
+            walkEl('walk_time_o').parentElement.parentElement.classList.toggle('long', long);
+            walkEl('lock_time').classList.toggle('long', long);
+            const set = (id, label, html, soft) => {
+                walkEl(id + '_label').textContent = label;
+                const el = walkEl(id);
+                el.innerHTML = html;
+                el.classList.toggle('soft', !!soft);
+            };
+            if (walk.mode === 'outside') {
+                walkEl('walk_time_o').textContent = clock;
+                walkEl('walk_dist').textContent = mi.toFixed(2);
+                set('walk_s1', 'Pace', mi >= 0.05 ? `${fmtPace(sec / mi)}<small>/mi</small>` : '--');
+                set('walk_s2', 'Heart rate', bpmHtml(bpm));
+                set('walk_s3', 'Zone', z < 0 ? '--' : `<i style="background:${color}"></i>${z ? 'Zone ' + z : 'Below'}`);
+            } else {
+                walkEl('walk_time_t').textContent = clock;
+                walkEl('walk_bpm_big').textContent = bpm || '--';
+                walkEl('walk_zone_chip_big').style.backgroundColor = color;
+                walkEl('walk_zone_big').textContent = z > 0 ? 'Zone ' + z : z === 0 ? 'Below Zone 1'
+                    : state === 'idle' ? 'No strap' : 'Connecting...';
+                walkEl('walk_zone_range').textContent = z < 0 ? (state === 'idle' ? 'Tap the heart to connect' : '')
+                    : z === 0 ? `under ${zones[0]} bpm` : z === 5 ? `${zones[4]}+ bpm` : `${zones[z - 1]}–${zones[z] - 1} bpm`;
+                set('walk_s1', 'Average', bpmHtml(stats.avg));
+                set('walk_s2', 'Max', bpmHtml(stats.max));
+                set('walk_s3', 'Distance', 'At finish', true);
+            }
+            // Live total for each zone; the one you're in now is highlighted
+            walkEl('walk_zones').innerHTML = [0, 1, 2, 3, 4, 5].map(k =>
+                `<div class="zt${k === z ? ' now' : ''}${stats.inZone[k] ? ' has' : ''}"><i style="background:${k ? ZONE_COLORS[k - 1] : '#757575'}"></i>` +
+                `<span class="zt-name">${k ? 'Zone ' + k : 'Below'}</span><span class="zt-time">${fmtZoneTime(stats.inZone[k])}</span></div>`).join('');
+            if (walk.locked) {
+                walkEl('lock_time').textContent = clock;
+                walkEl('lock_sub').textContent = [walk.mode === 'outside' ? mi.toFixed(2) + ' mi' : '', bpm ? bpm + ' bpm' : '', walk.paused ? 'paused' : '']
+                    .filter(Boolean).join(' · ');
+            }
+        }
+        function walkRenderTile() {
+            const tile = walkEl('walk_tile');
+            tile.classList.toggle('live', walk.active);
+            walkEl('walk_tile_sub').textContent = walk.active
+                ? `${walk.paused ? 'Paused' : 'In progress'} · ${fmtDuration(walkElapsedMs() / 1000).text} · tap to return`
+                : 'Treadmill or outside';
+        }
+        function walkTick() {
+            if (!walk.active) return;
+            walkRenderLive();
+            walkPersist(false);
+            if (currentTab === 'home') walkRenderTile();
+        }
+        async function walkKeepAwake(on) {
+            try {
+                if (on && !walk.wakeLock && 'wakeLock' in navigator && !document.hidden) {
+                    walk.wakeLock = await navigator.wakeLock.request('screen');
+                    walk.wakeLock.addEventListener('release', () => { walk.wakeLock = null; });
+                } else if (!on && walk.wakeLock) {
+                    const lock = walk.wakeLock;
+                    walk.wakeLock = null;
+                    await lock.release();
+                }
+            } catch (e) { /* screen follows its normal timeout */ }
+        }
+        // Saved every 10 seconds, so a walk survives Android closing the app
+        function walkPersist(force) {
+            if (!walk.active) return;
+            if (!force && Date.now() - walk.lastSaved < 10000) return;
+            walk.lastSaved = Date.now();
+            store.set(WALK_ACTIVE_KEY, JSON.stringify({
+                mode: walk.mode, startedAt: walk.startedAt, movedMs: Math.round(walkElapsedMs()), dist: walk.dist,
+                path: walk.path, hrSession: walk.hrSession, savedAt: Date.now()
+            }));
+        }
+        function walkBegin() {
+            clearInterval(walk.timer);
+            walk.timer = setInterval(walkTick, 1000);
+            walkRenderSetup();
+            setNavTitle();
+            walkRenderLive();
+            walkRenderTile();
+            requestAnimationFrame(walkDraw); // after layout, so the map knows its size
+        }
+        function walkStart() {
+            if (walk.active) return;
+            const now = Date.now();
+            Object.assign(walk, {
+                active: true, paused: false, startedAt: now, movedMs: 0, runFrom: now, dist: 0,
+                path: [], last: null, smooth: null, newSeg: false, hrSession: null, hrBreak: false, lastSaved: 0
+            });
+            if (walk.mode === 'outside') walkGpsStart(); else walkGpsStop();
+            walkKeepAwake(true);
+            // Ask Android not to clear this app's storage when space runs low
+            try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* fine */ }
+            walkBegin();
+            walkPersist(true);
+            if (walk.mode === 'outside' && walkLockPref()) walkLock();
+        }
+        function walkTogglePause() {
+            if (!walk.active) return;
+            if (walk.paused) {
+                walk.paused = false;
+                walk.runFrom = Date.now();
+                walk.newSeg = true;   // the route carries on as a new line, with no distance for the gap
+                if (walk.mode === 'outside') walkGpsStart();
+                walkKeepAwake(true);
+            } else {
+                walk.movedMs = walkElapsedMs();
+                walk.runFrom = 0;
+                walk.paused = true;
+            }
+            walk.hrBreak = true;
+            walkRenderSetup();
+            walkRenderLive();
+            walkRenderTile();
+            walkPersist(true);
+        }
+        // Android closed the app mid-walk: bring the walk back, paused, so you can carry on or finish it
+        function walkRestore() {
+            const s = loadJson(WALK_ACTIVE_KEY);
+            if (!s || !s.startedAt || walk.active) return;
+            Object.assign(walk, {
+                active: true, paused: true, mode: s.mode === 'treadmill' ? 'treadmill' : 'outside',
+                startedAt: s.startedAt, movedMs: s.movedMs || 0, runFrom: 0, dist: s.dist || 0,
+                path: Array.isArray(s.path) ? s.path : [], last: null, smooth: null, newSeg: true,
+                hrSession: s.hrSession || null, hrBreak: true, lastSaved: Date.now()
+            });
+            walkBegin();
+        }
+
+        // --- Lock for pocket ---
+        function walkLock() {
+            if (!walk.active) return;
+            walk.locked = true;
+            walkEl('walk_lock').hidden = false;
+            walkRenderLive();
+        }
+        function walkUnlock() {
+            walk.locked = false;
+            walkEl('walk_lock').hidden = true;
+            walkEl('lock_knob').style.transform = '';
+        }
+        (function () {
+            const knob = walkEl('lock_knob'), track = walkEl('lock_slide');
+            let drag = null;
+            const room = () => track.clientWidth - knob.offsetWidth - 8;
+            knob.addEventListener('pointerdown', e => {
+                drag = { x: e.clientX, id: e.pointerId };
+                try { knob.setPointerCapture(e.pointerId); } catch (err) { /* fine */ }
+            });
+            knob.addEventListener('pointermove', e => {
+                if (!drag || e.pointerId !== drag.id) return;
+                const max = room();
+                const dx = Math.max(0, Math.min(max, e.clientX - drag.x));
+                knob.style.transform = `translateX(${dx}px)`;
+                if (dx >= max - 2) { drag = null; walkUnlock(); }
+            });
+            const letGo = () => { drag = null; knob.style.transform = ''; };
+            knob.addEventListener('pointerup', letGo);
+            knob.addEventListener('pointercancel', letGo);
+            // With a keyboard or switch access: arrow right, End or Enter unlocks
+            knob.addEventListener('keydown', e => { if (['ArrowRight', 'End', 'Enter'].includes(e.key)) walkUnlock(); });
+            // Nothing else on the lock screen does anything
+            walkEl('walk_lock').addEventListener('contextmenu', e => e.preventDefault());
+        })();
+
+        // --- Finishing ---
+        function walkFinishOpen() {
+            if (!walk.active) return;
+            walk.resumeAfterSheet = !walk.paused;
+            if (!walk.paused) walkTogglePause(); // the clock waits while you decide
+            const st = walkHrStats();
+            const parts = [];
+            if (walk.mode === 'outside') parts.push((walk.dist / MI).toFixed(2) + ' mi');
+            parts.push(fmtDuration(walkElapsedMs() / 1000).text);
+            if (st.avg) parts.push('avg ' + st.avg + ' bpm');
+            walkEl('wf_summary').textContent = parts.join(' · ');
+            const treadmill = walk.mode === 'treadmill';
+            walkEl('wf_dist_field').hidden = !treadmill;
+            walkEl('wf_distance').value = '';
+            walk.sheet = true;
+            walkEl('walk_finish').hidden = false;
+            if (treadmill) setTimeout(() => { try { walkEl('wf_distance').focus(); } catch (e) { /* fine */ } }, 60);
+            else walkEl('wf_save').focus();
+        }
+        function walkFinishClose() {
+            walk.sheet = false;
+            walkEl('walk_finish').hidden = true;
+            if (walk.resumeAfterSheet && walk.paused) walkTogglePause();
+        }
+        function walkEnd() {
+            clearInterval(walk.timer);
+            walk.timer = 0;
+            Object.assign(walk, { active: false, paused: false, locked: false, sheet: false, path: [], dist: 0, last: null, smooth: null, hrSession: null, movedMs: 0, runFrom: 0 });
+            walkEl('walk_finish').hidden = true;
+            walkEl('walk_lock').hidden = true;
+            walkKeepAwake(false);
+            try { localStorage.removeItem(WALK_ACTIVE_KEY); } catch (e) { /* fine */ }
+            if (!(currentTab === 'walk' && walk.mode === 'outside')) walkGpsStop(); // stays warm for another walk
+            walkRenderSetup();
+            setNavTitle();
+            walkRenderTile();
+        }
+        function walkDiscard() {
+            if (!confirm('Discard this walk? It will not be saved.')) return;
+            if (hr.wanted) hrStop();
+            walkEnd();
+        }
+        // Keep at most "max" points of a route for storage (always each line's first and last)
+        function walkThin(path, max) {
+            const n = path.reduce((a, s) => a + s.length, 0);
+            const k = Math.max(1, Math.ceil(n / max));
+            return path.filter(s => s.length).map(s => s.filter((p, i) => i % k === 0 || i === s.length - 1));
+        }
+        function walkSave() {
+            if (!walk.active) return;
+            const end = Date.now();
+            let distance = null; // metres
+            if (walk.mode === 'outside') distance = Math.round(walk.dist);
+            else {
+                const v = parseFloat(walkEl('wf_distance').value);
+                if (v > 0 && v <= 50) distance = Math.round(v * MI);
+            }
+            const entry = {
+                id: 'walk|' + walk.startedAt, type: 'walk', day: 'walk', mode: walk.mode,
+                date: isoOf(new Date(walk.startedAt)), start: walk.startedAt, end,
+                duration: Math.round(walkElapsedMs() / 1000), distance,
+                path: walk.mode === 'outside' ? walkThin(walk.path, 300) : null,
+                hr: walk.hrSession ? hrSummarize(walk.hrSession, hrZones()) : null,
+                savedAt: end
+            };
+            const all = loadWalks().filter(w => w.id !== entry.id);
+            all.push(entry);
+            saveWalks(all);
+            if (hr.wanted) hrStop(); // walk's done: stop recording and let the screen sleep again
+            walkEnd();
+            showTab('log');
+            sheetsFlush();
+            summaryOpen(entry.id);
+        }
+        walkEl('wf_distance').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); walkSave(); } });
+
+        // One row per walk for the "Walks" tab in Google Sheets
+        function sheetWalk(w) {
+            const mi = w.distance ? w.distance / MI : 0;
+            const h = w.hr;
+            return {
+                key: w.id, date: w.date, start: new Date(w.start).toTimeString().slice(0, 5),
+                type: w.mode === 'outside' ? 'Outside' : 'Treadmill',
+                miles: mi ? Math.round(mi * 100) / 100 : '', duration: w.duration,
+                pace: mi >= 0.05 ? Math.round(w.duration / mi) : '',   // seconds per mile
+                avg: h ? h.avg : '', max: h ? h.max : '',
+                below: h ? h.inZone[0] : '', z1: h ? h.inZone[1] : '', z2: h ? h.inZone[2] : '',
+                z3: h ? h.inZone[3] : '', z4: h ? h.inZone[4] : '', z5: h ? h.inZone[5] : ''
+            };
+        }
+
+        // --- Coming and going ---
+        function walkEnter() {
+            walk.screen = true;
+            if (!walk.active) walk.mode = store.get('walk_mode', 'outside') === 'treadmill' ? 'treadmill' : 'outside';
+            walkRenderSetup();
+            if (walk.active) { walkRenderLive(); requestAnimationFrame(walkDraw); }
+            else if (walk.mode === 'outside') walkGpsStart();
+        }
+        function walkLeave() {
+            walk.screen = false;
+            if (!walk.active) walkGpsStop(); // a walk in progress keeps recording while you look at Home
+        }
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) { walkPersist(true); return; }
+            if (!walk.active) return;
+            if (!walk.paused) walkKeepAwake(true); // the screen-on lock is dropped whenever the app is hidden
+            walkRenderLive();
+        });
+        window.addEventListener('pagehide', () => walkPersist(true));
+        window.addEventListener('resize', walkDraw);
 
         // Initialize on load
         window.onload = init;

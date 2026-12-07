@@ -1,7 +1,7 @@
 {
-  "name": "3-Day PPL Workout",
+  "name": "PPL Workout",
   "short_name": "PPL Workout",
-  "description": "Push / Pull / Legs tracker with auto-calculated warmup sets.",
+  "description": "Push A / Pull A / Push B / Pull B tracker with rest timers, heart rate zones and walks.",
   "id": "./",
   "start_url": "./index.html",
   "scope": "./",

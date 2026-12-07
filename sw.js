@@ -1,5 +1,7 @@
 // Bump this version whenever you change index.html so phones pick up the update.
-const CACHE = 'ppl-workout-v9.2';
+// Keep the number the same as the "Version" line at the bottom of Settings: "Check for update"
+// compares them. (Count up in tenths: 10.1, 10.2 ... then 11.0 after 10.9, not 10.10.)
+const CACHE = 'ppl-workout-v10.0';
 
 const ASSETS = [
   './',
@@ -36,7 +38,9 @@ self.addEventListener('activate', (event) => {
 // Fetch: serve from cache instantly, refresh the cache in the background.
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  if (new URL(event.request.url).origin !== self.location.origin) return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.endsWith('/sw.js')) return; // "Check for update" must always see the server's copy
 
   event.respondWith(
     caches.match(event.request).then((cached) => {
