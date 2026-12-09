@@ -1,7 +1,7 @@
 // Bump this version whenever you change index.html so phones pick up the update.
 // Keep the number the same as the "Version" line at the bottom of Settings: "Check for update"
 // compares them. (Count up in tenths: 10.1, 10.2 ... then 11.0 after 10.9, not 10.10.)
-const CACHE = 'ppl-workout-v10.0';
+const CACHE = 'ppl-workout-v10.3';
 
 const ASSETS = [
   './',

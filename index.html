@@ -965,6 +965,34 @@
         .sheet-field input:focus { outline: 2px solid #4CAF50; border-color: #4CAF50; }
         .btn-text { min-height: 48px; border: none; background: transparent; color: #ff8a80; font-size: 17px; font-weight: bold; cursor: pointer; touch-action: manipulation; }
         .target-val { overflow: hidden; text-overflow: ellipsis; }
+
+        /* ---------- Workout clock under the top bar (workout days) ---------- */
+        .nav-bar { flex-wrap: wrap; row-gap: 8px; }
+        .run-bar { flex: 0 0 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .run-bar[hidden] { display: none; }
+        .run-info { display: flex; align-items: baseline; gap: 10px; min-width: 0; padding-left: 2px; }
+        .run-clock { font-family: "Barlow Condensed", "Roboto Condensed", "Arial Narrow", sans-serif; font-weight: 700; font-size: 36px; line-height: 44px; color: #ffdd1f; font-variant-numeric: tabular-nums; }
+        .run-clock:empty { display: none; }
+        .run-label { font-size: 16px; line-height: 44px; color: #999999; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .run-bar[data-state="idle"] .run-label { font-size: 18px; color: #cccccc; }
+        .run-bar[data-state="saved"] .run-clock { color: #ffffff; }
+        .run-bar[data-state="paused"] .run-clock { animation: rest-blink 1.2s step-end infinite; }
+        .run-btn {
+            flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 8px;
+            height: 44px; min-width: 128px; padding: 0 16px; box-sizing: border-box;
+            border: 2px solid #4CAF50; border-radius: 8px; background-color: #4CAF50; color: #000000;
+            font-size: 19px; font-weight: bold; cursor: pointer; touch-action: manipulation;
+        }
+        .run-btn:active { background-color: #388E3C; }
+        .run-btn svg { width: 20px; height: 20px; }
+        .run-btn .icon-pause { display: none; }
+        .run-bar[data-state="running"] .run-btn, .run-bar[data-state="saved"] .run-btn { background-color: transparent; color: #4CAF50; }
+        .run-bar[data-state="running"] .run-btn:active, .run-bar[data-state="saved"] .run-btn:active { background-color: #223322; }
+        .run-bar[data-state="running"] .run-btn .icon-pause { display: block; }
+        .run-bar[data-state="running"] .run-btn .icon-play { display: none; }
+        /* The Finish list is a little tighter now that the clock takes a row */
+        .finish-row { padding: 5px 0; font-size: 17px; line-height: 1.25; }
+        .finish-status { min-height: 40px; margin: 4px 0 6px 0; font-size: 16px; }
     </style>
 </head>
 <body>
@@ -978,6 +1006,15 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
             <span id="hr_val" class="hr-val"></span>
         </button>
+        <!-- Workout clock (workout days only): Start, then Pause / Resume -->
+        <div id="run_bar" class="run-bar" data-state="idle" hidden>
+            <div class="run-info"><span id="run_clock" class="run-clock"></span><span id="run_label" class="run-label">Not started</span></div>
+            <button id="run_btn" class="run-btn" onclick="runButton()">
+                <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+                <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>
+                <span id="run_btn_label">Start</span>
+            </button>
+        </div>
     </div>
 
     <div class="container">
@@ -1180,13 +1217,15 @@
                 <div class="set-body">
                     <ul class="rules-list">
                         <li><strong>The week:</strong> Push A, Pull A, rest, Push B, Pull B, rest, rest. Home shows which day is up next.</li>
-                        <li><strong>Legs:</strong> one or two leg exercises end each day (leg press, leg curls, calves, split squats), so there is no separate leg day.</li>
+                        <li><strong>Legs:</strong> one or two leg exercises end each day (leg press, leg curls, back extensions, calves, split squats), so there is no separate leg day.</li>
+                        <li><strong>Start and Pause:</strong> opening a day just shows it. Tap <strong>Start</strong> at the top when you begin; the clock runs until you save. <strong>Pause</strong> stops the clock and the strap if you're finishing later, and <strong>Resume</strong> picks up where you were. Starting a rest also starts the clock, in case you forget.</li>
                         <li><strong>Working sets:</strong> 2 sets in the rep range on the card. Stop a rep or two short of failure on the leg work.</li>
                         <li><strong>Warm-up:</strong> where a card shows one, do that set first (8 easy reps at about 60%).</li>
                         <li><strong>Rest:</strong> tap <strong>Rest</strong> at the bottom of an exercise. Big lifts, arms and flies, and small moves each have their own time, set above.</li>
                         <li><strong>Progression:</strong> when both sets reach the top of the range, add weight next time (one pin, one dumbbell or one bell).</li>
                         <li><strong>Assisted pull-ups:</strong> the number is the counterweight, so lower it to make them harder.</li>
-                        <li><strong>Finish:</strong> after the last exercise, swipe once more and tap <strong>Save workout</strong>. Save before you bump weights for next time.</li>
+                        <li><strong>Back extensions:</strong> start at bodyweight (Added: 0). Once 12 reps is easy, hug a plate to your chest and enter its weight.</li>
+                        <li><strong>Finish:</strong> after the last exercise, swipe once more and tap <strong>Save workout</strong>. That stops the clock. Save before you bump weights for next time.</li>
                         <li><strong>Rest days:</strong> use <strong>Go for a Walk</strong>. It records your heart rate, time in each zone and, outside, your route and distance.</li>
                     </ul>
                 </div>
@@ -1194,7 +1233,7 @@
 
             <!-- App version: bump this together with CACHE in sw.js -->
             <div class="set-row set-line version-row">
-                <span id="app_version" class="set-title">Version 10.0</span>
+                <span id="app_version" class="set-title">Version 10.3</span>
                 <button id="update_btn" class="update-btn">Check for update</button>
             </div>
             <div id="update_status" class="update-status" hidden></div>
@@ -1345,12 +1384,12 @@
         //   warmup: 0.6               one warm-up set of 8 at 60% of the Set 1 weight
         //   warmupText: '...'         a warm-up that isn't a weight (e.g. bodyweight)
         //   assist: true              the number is counterweight: LESS is harder
+        //   bodyweight: true          the number is weight you ADD to bodyweight (0 = none)
         //   step: 2.5                 weight goes up/down by 2.5 lbs
         //   machines: [...]           pick the machine on the card; weights follow that machine's stack
         //   unit / sizes / defaultWeight   fixed weight list, e.g. kettlebells
         // Ids are also the storage keys, so keep an id when you only rename an exercise.
-        // Seated Leg Curls are on two days and share one weight.
-        const LEG_CURL = { id: 'leg_curl', name: 'Seated Leg Curls', sets: 2, reps: [8, 10], rest: 'mid', warmup: 0.6, defaultWeight: 70 };
+        // An exercise can be on two days; it then shares one weight between them.
         const exercises = {
             pushA: [
                 { id: 'db_inc_press', name: 'Dumbbell Incline Chest Press', sets: 2, reps: [8, 9], rest: 'big', warmup: 0.6, sizes: DUMBBELLS, defaultWeight: 30 }, // per dumbbell
@@ -1367,7 +1406,7 @@
                 { id: 'db_curl', name: 'Dumbbell Bicep Curls', sets: 2, reps: [6, 8], rest: 'mid', sizes: DUMBBELLS, defaultWeight: 25 },
                 { id: 'cable_hammer', name: 'Cable Hammer Curls (Rope)', sets: 2, reps: [8, 10], rest: 'mid', machines: CABLES, defaultWeight: 30 },
                 { id: 'abs_crunch', name: 'Machine Abs Crunch', sets: 2, reps: [8, 10], rest: 'small', defaultWeight: 145 },
-                LEG_CURL
+                { id: 'leg_curl', name: 'Seated Leg Curls', sets: 2, reps: [8, 10], rest: 'mid', warmup: 0.6, defaultWeight: 70 }
             ],
             pushB: [
                 { id: 'inc_machine_press', name: 'Incline Machine Chest Press', sets: 2, reps: [7, 9], rest: 'big', warmup: 0.6, defaultWeight: 80 },
@@ -1375,7 +1414,8 @@
                 { id: 'low_high_fly', name: 'Low-to-High Cable Fly', sets: 2, reps: [8, 10], rest: 'mid', machines: CABLES, defaultWeight: 17 },
                 { id: 'machine_lat_raise', name: 'Machine Lateral Raise', sets: 2, reps: [8, 10], rest: 'small', defaultWeight: 35 },
                 { id: 'rope_pushdown', name: 'Cable Rope Pushdown', sets: 2, reps: [8, 10], rest: 'mid', machines: CABLES, defaultWeight: 37 },
-                LEG_CURL,
+                // Bodyweight to begin with; once 12 is easy, hug a plate to your chest and enter its weight
+                { id: 'back_ext', name: 'Back Extension', sets: 2, reps: [10, 12], rest: 'mid', bodyweight: true, defaultWeight: 0 },
                 { id: 'calf_raise', name: 'Machine Calf Raises', sets: 2, reps: [12, 15], rest: 'small', defaultWeight: 170 }
             ],
             pullB: [
@@ -1441,7 +1481,12 @@
 
         // ---------- Weight helpers ----------
         function unitOf(ex) { return ex.unit || 'lbs'; }
-        function defaultWeight(ex) { return ex.defaultWeight || 100; }
+        function defaultWeight(ex) { return ex.defaultWeight !== undefined ? ex.defaultWeight : 100; }
+        // How a set's load reads in lists: "30 lbs", or for a bodyweight move "BW" / "BW + 10 lbs"
+        function setLoad(r) {
+            const w = `${fmtWeight(r.weight)} ${r.unit}`;
+            return r.bw ? (r.weight ? 'BW + ' + w : 'BW') : w;
+        }
         function findEx(id) {
             for (const day in exercises) {
                 const ex = exercises[day].find(e => e.id === id);
@@ -1580,9 +1625,9 @@
             for (let s = 1; s <= sets; s++) {
                 controls += `<div class="set-group">`;
                 if (sets > 1) {
-                    controls += `<div class="set-label">Set ${s}${s > 1 ? ` <span>${ex.assist ? 'add assist if needed' : 'drop the weight if needed'}</span>` : ''}</div>`;
+                    controls += `<div class="set-label">Set ${s}${s > 1 && !ex.bodyweight ? ` <span>${ex.assist ? 'add assist if needed' : 'drop the weight if needed'}</span>` : ''}</div>`;
                 }
-                controls += controlRowHtml(ex, s, 'weight', ex.assist ? 'Assist:' : 'Weight:');
+                controls += controlRowHtml(ex, s, 'weight', ex.assist ? 'Assist:' : ex.bodyweight ? 'Added:' : 'Weight:');
                 controls += controlRowHtml(ex, s, 'reps', 'Reps:');
                 controls += `</div>`;
             }
@@ -1736,7 +1781,7 @@
                     for (let s = 1; s <= setsOf(ex); s++) {
                         const weight = s === 1 ? set1Weight : loadWeight(ex, s, set1Weight);
                         const reps = loadSaved(ex, s, 'reps', defaultReps(ex));
-                        lines += `<div>${fmtWeight(weight)} ${unitOf(ex)} &times; ${reps}</div>`;
+                        lines += `<div>${setLoad({ weight, unit: unitOf(ex), bw: ex.bodyweight })} &times; ${reps}</div>`;
                     }
                     
                     html += `
@@ -1764,8 +1809,8 @@
         // sleep. Resume takes you back there and reconnects the strap.
         const PAUSE_KEY = 'wk_pause', VIEW_KEY = 'wk_view', EDIT_KEY = 'wk_edit', DISMISS_KEY = 'wk_dismiss';
         function loadJson(k) { try { return JSON.parse(store.get(k, 'null')); } catch (e) { return null; } }
-        function noteEdit(day) { if (day) store.set(EDIT_KEY, JSON.stringify({ date: todayISO(), day })); }
-        function noteView(day, index) { store.set(VIEW_KEY, JSON.stringify({ date: todayISO(), day, index })); }
+        function noteEdit(day) { if (day) { store.set(EDIT_KEY, JSON.stringify({ date: todayISO(), day })); runTouch(); } }
+        function noteView(day, index) { store.set(VIEW_KEY, JSON.stringify({ date: todayISO(), day, index })); runTouch(); }
         function clearPause() { try { localStorage.removeItem(PAUSE_KEY); } catch (e) { /* fine */ } }
         function isSaved(date, day) { return loadHistory().some(w => w.id === workoutId(date, day)); }
         function exerciseLabel(day, index) {
@@ -1778,46 +1823,179 @@
             if (c) c.scrollIntoView({ block: 'start', behavior: 'instant' });
         }
 
+        // ---------- The workout clock: Start, Pause, Resume ----------
+        // Opening a day only shows it. Tap Start (top of the day's screen) and the clock runs until
+        // you pause or save; that is the workout's time in Summary and in Google Sheets. Starting a
+        // rest also starts it, in case you forget. If nothing is touched for over half an hour, that
+        // stretch isn't counted, so a workout you forgot to save doesn't run all night.
+        const RUN_KEY = 'wk_run', UNSAVED_KEY = 'wk_unsaved', RUN_IDLE_MS = 30 * 60 * 1000;
+        function loadRun() { const r = loadJson(RUN_KEY); return r && DAYS.includes(r.day) ? r : null; }
+        function saveRun(r) { store.set(RUN_KEY, JSON.stringify(r)); }
+        function clearRun() { try { localStorage.removeItem(RUN_KEY); } catch (e) { /* fine */ } }
+        // Today's run for this day, if it has been started
+        function runFor(day) { const r = loadRun(); return r && r.day === day && r.date === todayISO() ? r : null; }
+        // Where the clock has got to. Left untouched for over half an hour, it counts only up to
+        // the last thing you did.
+        function runEnd(r) {
+            const now = Date.now();
+            return !r.runFrom || now - r.lastAt > RUN_IDLE_MS ? r.lastAt : now;
+        }
+        function runActiveMs(r) {
+            if (!r) return 0;
+            return r.banked + (r.runFrom ? Math.max(0, runEnd(r) - r.runFrom) : 0);
+        }
+        // What gets saved with the workout: when it started and ended, and seconds on the clock
+        function runTime(r) {
+            return { start: r.startedAt, end: runEnd(r), active: Math.round(runActiveMs(r) / 1000) };
+        }
+        // You tapped or swiped something mid-workout, so the clock is still wanted
+        function runTouch() {
+            const r = loadRun();
+            if (!r || !r.runFrom || r.date !== todayISO()) return;
+            const now = Date.now();
+            if (now - r.lastAt < 5000) return;
+            if (now - r.lastAt > RUN_IDLE_MS) {   // back after a long gap: the gap isn't counted
+                r.banked += Math.max(0, r.lastAt - r.runFrom);
+                r.runFrom = now;
+            }
+            r.lastAt = now;
+            saveRun(r);
+        }
+        // A workout from an earlier day that was started but never saved: set it aside, time
+        // frozen, so Home can offer to save it under its own date.
+        function runSweep() {
+            const r = loadRun();
+            if (!r || r.date >= todayISO()) return;
+            if (!isSaved(r.date, r.day)) store.set(UNSAVED_KEY, JSON.stringify({ date: r.date, day: r.day, time: runTime(r) }));
+            clearRun();
+            clearPause();
+        }
+
+        function startWorkout(day) {
+            const today = todayISO();
+            runSweep();
+            const other = loadRun();
+            if (other && other.day !== day && !isSaved(today, other.day) &&
+                !confirm(`${dayNames[other.day]} is still under way and hasn't been saved. Start ${dayNames[day]} instead?`)) return;
+            const now = Date.now();
+            const run = { date: today, day, startedAt: now, banked: 0, runFrom: now, lastAt: now };
+            // Carrying on with a day you already saved today continues its clock
+            const saved = loadHistory().find(x => x.id === workoutId(today, day));
+            if (saved && saved.time) { run.startedAt = saved.time.start; run.banked = saved.time.active * 1000; }
+            saveRun(run);
+            clearPause();
+            // A strap you used earlier in this session reconnects by itself (no picker needed)
+            if (hr.device && !hr.wanted) hrResume();
+            renderRunBar();
+        }
+        // Pause: the clock and the strap stop (what they recorded is kept), the exercise you
+        // were on is remembered, and the screen can sleep. For finishing later the same day.
         function pauseWorkout(day) {
+            const r = runFor(day);
+            if (!r || !r.runFrom) return;
             const view = loadJson(VIEW_KEY);
             const index = view && view.day === day && view.date === todayISO() ? view.index : 0;
             const wasRecording = hr.wanted;
             if (hr.wanted) hrStop();
             if (rest.open) restClose();
-            store.set(PAUSE_KEY, JSON.stringify({ date: todayISO(), day, index, at: Date.now(), hr: wasRecording }));
-            if (currentTab === 'home') renderHome(); else goHome();
+            const now = Date.now();
+            r.banked = runActiveMs(r);
+            r.runFrom = 0;
+            r.lastAt = now;
+            saveRun(r);
+            store.set(PAUSE_KEY, JSON.stringify({ date: todayISO(), day, index, at: now, hr: wasRecording }));
+            renderRunBar();
+            if (currentTab === 'home') renderHome();
         }
         function resumeWorkout() {
-            const pz = loadJson(PAUSE_KEY);
-            if (!pz) return;
+            const r = loadRun(), pz = loadJson(PAUSE_KEY);
             clearPause();
-            showTab(pz.day);
-            scrollToExercise(pz.day, pz.index);
+            if (!r || r.date !== todayISO()) { renderRunBar(); renderHome(); return; }
+            if (!r.runFrom) {
+                const now = Date.now();
+                r.runFrom = now;
+                r.lastAt = now;
+                saveRun(r);
+            }
+            if (currentTab !== r.day) {
+                showTab(r.day);
+                if (pz && pz.day === r.day) scrollToExercise(r.day, pz.index);
+            }
             // The Resume tap is the touch Android needs before it will show the strap picker
-            if (pz.hr) { if (hr.device) hrResume(); else hrStart(); }
+            if (pz && pz.hr && !hr.wanted) { if (hr.device) hrResume(); else hrStart(); }
+            renderRunBar();
         }
-        function dismissUnsaved(date) { store.set(DISMISS_KEY, date); renderTodayCard(); }
+        // The button at the top of a workout day: Start, then Pause / Resume
+        function runButton() {
+            const day = activeDay();
+            if (!day) return;
+            const r = runFor(day);
+            if (r && r.runFrom) pauseWorkout(day);
+            else if (r) resumeWorkout();
+            else startWorkout(day);
+        }
+        let runTimer = 0;
+        function renderRunBar() {
+            const bar = document.getElementById('run_bar');
+            const day = activeDay();
+            clearInterval(runTimer);
+            runTimer = 0;
+            bar.hidden = !day;
+            if (day) {
+                const r = runFor(day);
+                const saved = r ? null : loadHistory().find(x => x.id === workoutId(todayISO(), day));
+                const clockOf = ms => fmtDuration(ms / 1000).text;
+                let state = 'idle', label = 'Not started', btn = 'Start', clock = '';
+                if (r && r.runFrom) { state = 'running'; label = 'workout time'; btn = 'Pause'; clock = clockOf(runActiveMs(r)); }
+                else if (r) { state = 'paused'; label = 'paused'; btn = 'Resume'; clock = clockOf(runActiveMs(r)); }
+                else if (saved) { state = 'saved'; label = 'Saved today'; btn = 'Continue'; clock = saved.time ? clockOf(saved.time.active * 1000) : ''; }
+                bar.dataset.state = state;
+                const clockEl = document.getElementById('run_clock');
+                clockEl.textContent = clock;
+                document.getElementById('run_label').textContent = label;
+                document.getElementById('run_btn_label').textContent = btn;
+                if (state === 'running') {
+                    runTimer = setInterval(() => {
+                        const now = runFor(day);
+                        if (now && now.runFrom) clockEl.textContent = clockOf(runActiveMs(now)); else renderRunBar();
+                    }, 1000);
+                }
+            }
+            setNavHeight(); // the bar changes how much room the cards have
+        }
 
+        function dismissUnsaved() {
+            try { localStorage.removeItem(UNSAVED_KEY); } catch (e) { /* fine */ }
+            renderTodayCard();
+        }
+
+        // The yellow card on Home: a workout that's under way or paused, or one from an earlier
+        // day that was started and never saved. Just looking at a day doesn't put anything here.
         function renderTodayCard() {
             const el = document.getElementById('today_card');
             const today = todayISO();
-            const pz = loadJson(PAUSE_KEY), edit = loadJson(EDIT_KEY), view = loadJson(VIEW_KEY);
+            runSweep();
+            const run = loadRun(), pz = loadJson(PAUSE_KEY), view = loadJson(VIEW_KEY), un = loadJson(UNSAVED_KEY);
             const fmtDate = d => new Date(d + 'T12:00:00').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
             const parts = [];
-            // A day you edited or recorded on but never saved
-            if (edit && DAYS.includes(edit.day) && edit.date < today && !isSaved(edit.date, edit.day) && store.get(DISMISS_KEY, '') !== edit.date) {
-                parts.push(`<div class="today-row"><p><strong>${dayNames[edit.day]} on ${fmtDate(edit.date)}</strong> was never saved. Its sets are still on the cards.</p>
-                    <div class="finish-actions"><button class="btn-finish" onclick="finishWorkout('${edit.day}', '${edit.date}')">Save as ${fmtDate(edit.date)}</button>
-                    <button class="btn-finish secondary" onclick="dismissUnsaved('${edit.date}')">Dismiss</button></div></div>`);
+            if (un && DAYS.includes(un.day) && !isSaved(un.date, un.day)) {
+                parts.push(`<div class="today-row"><p><strong>${dayNames[un.day]} on ${fmtDate(un.date)}</strong> was started but never saved. Its sets are still on the cards.</p>
+                    <div class="finish-actions"><button class="btn-finish" onclick="finishWorkout('${un.day}', '${un.date}')">Save as ${fmtDate(un.date)}</button>
+                    <button class="btn-finish secondary" onclick="dismissUnsaved()">Dismiss</button></div></div>`);
             }
-            if (pz && DAYS.includes(pz.day) && pz.date === today && !isSaved(today, pz.day)) {
-                const at = new Date(pz.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-                parts.push(`<div class="today-row"><p><strong>${dayNames[pz.day]} paused</strong> at ${at}. You were on ${exerciseLabel(pz.day, pz.index)}.${pz.hr ? ' Resume reconnects your strap.' : ''}</p>
-                    <div class="finish-actions"><button class="btn-finish" onclick="resumeWorkout()">Resume ${dayNames[pz.day]}</button></div></div>`);
-            } else if (view && DAYS.includes(view.day) && view.date === today && !isSaved(today, view.day)) {
-                parts.push(`<div class="today-row"><p><strong>${dayNames[view.day]} today</strong> · on ${exerciseLabel(view.day, view.index)}.</p>
-                    <div class="finish-actions"><button class="btn-finish" onclick="showTab('${view.day}')">Continue</button>
-                    <button class="btn-finish secondary" onclick="pauseWorkout('${view.day}')">Pause</button></div></div>`);
+            if (run && run.date === today) {
+                const mins = Math.round(runActiveMs(run) / 60000) + ' min';
+                if (!run.runFrom) {
+                    const index = pz && pz.day === run.day ? pz.index : 0;
+                    const at = new Date(pz ? pz.at : run.lastAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+                    parts.push(`<div class="today-row"><p><strong>${dayNames[run.day]} paused</strong> at ${at}, ${mins} in. You were on ${exerciseLabel(run.day, index)}.${pz && pz.hr ? ' Resume reconnects your strap.' : ''}</p>
+                        <div class="finish-actions"><button class="btn-finish" onclick="resumeWorkout()">Resume ${dayNames[run.day]}</button></div></div>`);
+                } else {
+                    const index = view && view.day === run.day && view.date === today ? view.index : 0;
+                    parts.push(`<div class="today-row"><p><strong>${dayNames[run.day]} under way</strong>, ${mins} in &middot; on ${exerciseLabel(run.day, index)}.</p>
+                        <div class="finish-actions"><button class="btn-finish" onclick="showTab('${run.day}')">Continue</button>
+                        <button class="btn-finish secondary" onclick="pauseWorkout('${run.day}')">Pause</button></div></div>`);
+                }
             }
             el.hidden = !parts.length;
             el.innerHTML = parts.join('');
@@ -2002,6 +2180,13 @@
         // Rest button: starts a rest, or, while one is running, brings the timer back up.
         function restOpen(id) {
             restUnlockSound();
+            const restDay = activeDay();
+            if (restDay) {
+                const r = runFor(restDay);
+                if (!r && !isSaved(todayISO(), restDay)) startWorkout(restDay);
+                else if (r && !r.runFrom) resumeWorkout();
+                runTouch();
+            }
             if (rest.open && rest.state !== 'done') { restExpand(); return; }
             const ex = findEx(id);
             rest.name.textContent = ex ? ex.name : '';
@@ -2092,6 +2277,7 @@
                     const row = { exId: ex.id, exercise: ex.name, set: s, weight, unit: unitOf(ex), reps,
                                   machine: m ? m.name : '', handle: handleWeight(ex, weight) };
                     if (ex.assist) row.assist = true; // counterweight, so no estimated 1RM
+                    if (ex.bodyweight) row.bw = true;  // added to bodyweight, so no estimated 1RM either
                     rows.push(row);
                 }
             });
@@ -2108,7 +2294,6 @@
                 <div class="finish-status" id="${day}_finish_status"></div>
                 <div class="finish-actions">
                     <button class="btn-finish" id="${day}_finish_btn" onclick="finishWorkout('${day}')">Save workout</button>
-                    <button class="btn-finish secondary" id="${day}_pause_btn" onclick="pauseWorkout('${day}')">Pause</button>
                     <button class="btn-finish secondary" id="${day}_view_btn" onclick="summaryOpen(workoutId(todayISO(), '${day}'))" hidden>Summary</button>
                 </div>
             </div>`;
@@ -2126,7 +2311,7 @@
             list.innerHTML = groups.map(g => `
                 <div class="finish-row">
                     <div class="fx-name">${g.name}${g.machine ? `<span class="fx-machine">${g.machine}</span>` : ''}</div>
-                    <div class="fx-sets">${g.sets.map(r => `<div>${fmtWeight(r.weight)} ${r.unit} &times; ${r.reps}</div>`).join('')}</div>
+                    <div class="fx-sets">${g.sets.map(r => `<div>${setLoad(r)} &times; ${r.reps}</div>`).join('')}</div>
                 </div>`).join('');
             document.getElementById(day + '_finish_date').textContent =
                 new Date().toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' });
@@ -2135,17 +2320,14 @@
             const btn = document.getElementById(day + '_finish_btn');
             const w = loadHistory().find(x => x.id === workoutId(todayISO(), day));
             const viewBtn = document.getElementById(day + '_view_btn');
-            const pauseBtn = document.getElementById(day + '_pause_btn');
             if (!w) {
-                status.textContent = 'Not saved yet today. Pause if you\'re coming back later.';
+                status.textContent = 'Not saved yet today. Finishing later? Tap Pause at the top.';
                 status.className = 'finish-status';
                 btn.textContent = 'Save workout';
                 viewBtn.hidden = true;
-                pauseBtn.hidden = false;
                 return;
             }
             viewBtn.hidden = false;
-            pauseBtn.hidden = true;
             const at = new Date(w.savedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
             let sheetsNote;
             if (!sheetsUrl()) sheetsNote = 'Google Sheets isn\'t connected (see Settings).';
@@ -2167,14 +2349,23 @@
             // recording unless there's a newer one.
             const recorded = hrSummaryFor(date);
             entry.hr = recorded || (i >= 0 && h[i].hr) || null;
+            // Workout time from the clock (Start to now, less pauses). Saving again without
+            // restarting the clock keeps the time from before.
+            const run = loadRun(), un = loadJson(UNSAVED_KEY);
+            const mine = x => !!x && x.date === date && x.day === day;
+            const time = mine(run) ? runTime(run) : mine(un) ? un.time : (i >= 0 && h[i].time) || null;
+            if (time) entry.time = time;
             if (i >= 0) h[i] = entry; else h.push(entry);
             saveHistory(h);
+            if (mine(run)) clearRun();
+            if (mine(un)) { try { localStorage.removeItem(UNSAVED_KEY); } catch (e) { /* fine */ } }
             // Ask Android not to clear this app's storage when space runs low
             try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* fine */ }
             if (hr.wanted) hrStop(); // workout's done: stop recording and let the screen sleep again
             const pz = loadJson(PAUSE_KEY);
             if (pz && pz.date === date && pz.day === day) clearPause();
             renderFinish(day);
+            renderRunBar();
             renderHome();
             sheetsFlush();
             summaryOpen(entry.id);
@@ -2212,8 +2403,8 @@
                 handle: r.handle !== undefined ? r.handle : r.weight,
                 // Estimated 1-rep max (Epley) from the at-the-handle weight, so cable progress is
                 // comparable whichever machine you used
-                // (left blank for assisted pull-ups, where the number is counterweight)
-                e1rm: r.reps > 0 && !r.assist ? Math.round((r.handle !== undefined ? r.handle : r.weight) * (1 + r.reps / 30) * 10) / 10 : ''
+                // (left blank for assisted pull-ups and bodyweight moves, where the number isn't the whole load)
+                e1rm: r.reps > 0 && !r.assist && !r.bw ? Math.round((r.handle !== undefined ? r.handle : r.weight) * (1 + r.reps / 30) * 10) / 10 : ''
             }));
         }
 
@@ -2494,8 +2685,9 @@
             }
         }
         function hrRecord(bpm) {
-            // A walk keeps its own recording, so it never ends up in the day's workout
-            if (walk.screen || walk.active) { walkHrRecord(bpm); return; }
+            // A walk keeps its own recording, so it never ends up in the day's workout. A walk
+            // that is paused (or was left unfinished) doesn't take the strap away from a workout.
+            if (walk.screen || (walk.active && !walk.paused)) { walkHrRecord(bpm); return; }
             const now = Date.now();
             let s = hr.session || hrLoadSession();
             if (!s || s.date !== todayISO()) s = { date: todayISO(), segments: [] }; // a new day
@@ -2756,8 +2948,15 @@
             const day = new Date(w.date + 'T12:00:00').toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' });
             const t = ms => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
             const nSessions = h && h.sessions ? h.sessions.length : 1;
-            const from = isWalk ? w.start : h && h.start, to = isWalk ? w.end : h && h.end;
-            text(from ? `${day} · ${t(from)} – ${t(to)}` : day, PAD, 90, `500 17px ${SANS}`, '#bdbdbd');
+            // When: a walk's own times, the workout clock if Start was used, else the strap's recording
+            const wt = !isWalk && w.time;
+            const from = isWalk ? w.start : wt ? wt.start : h && h.start, to = isWalk ? w.end : wt ? wt.end : h && h.end;
+            const when = from ? `${day} · ${t(from)} – ${t(to)}` : day;
+            const whenLine = wt ? `${when} · ${Math.max(1, Math.round(wt.active / 60))} min` : when;
+            let whenSize = 17; // a long line (weekday, both times and the minutes) steps down to fit
+            g.font = `500 ${whenSize}px ${SANS}`;
+            while (whenSize > 13 && g.measureText(whenLine).width > W - 2 * PAD) { whenSize--; g.font = `500 ${whenSize}px ${SANS}`; }
+            text(whenLine, PAD, 90, `500 ${whenSize}px ${SANS}`, '#bdbdbd');
             // Draw a line of text no wider than maxW: shrink the font a little, then trim with an ellipsis
             const fitText = (str, x, y, size, color, maxW) => {
                 for (let sz = size; sz >= size - 2; sz--) {
@@ -2974,8 +3173,10 @@
             const h = w.hr;
             return {
                 key: workoutId(w.date, w.day), date: w.date, day: dayNames[w.day] || w.day,
-                start: new Date(h.start).toTimeString().slice(0, 5),
-                duration: h.duration, avg: h.avg, max: h.max,
+                // Start and Duration are the workout's own (Start to Save, less pauses) when the
+                // clock was used; otherwise they are when and how long the strap recorded.
+                start: new Date(w.time ? w.time.start : h.start).toTimeString().slice(0, 5),
+                duration: w.time ? w.time.active : h.duration, avg: h.avg, max: h.max,
                 below: h.inZone[0], z1: h.inZone[1], z2: h.inZone[2], z3: h.inZone[3], z4: h.inZone[4], z5: h.inZone[5]
             };
         }
@@ -3089,6 +3290,7 @@
             navBar.classList.toggle('at-home', tabId === 'home');
             document.getElementById('home_btn').hidden = tabId === 'home';
             setNavTitle();
+            renderRunBar(); // before the cards are drawn: it changes the height of the top bar
             if (!fromHistory && tabId !== prev && tabId !== 'home') {
                 if (prev === 'home') history.pushState({ screen: tabId }, '');
                 else history.replaceState({ screen: tabId }, '');
@@ -3096,15 +3298,14 @@
             if (prev === 'walk' && tabId !== 'walk') walkLeave();
             window.scrollTo(0, 0);
             if (isDay) {
-                // Coming back to a day you paused, or one you were in the middle of, returns
-                // to the exercise you were on.
+                // Opening a day only shows it; the workout starts when you tap Start. Coming back
+                // to a day that's paused or under way returns to the exercise you were on.
                 const today = todayISO();
-                const pz = loadJson(PAUSE_KEY), view = loadJson(VIEW_KEY);
+                const pz = loadJson(PAUSE_KEY), view = loadJson(VIEW_KEY), run = runFor(tabId);
                 renderDay(tabId);
-                if (pz && pz.date === today && pz.day === tabId) {
-                    clearPause();
-                    scrollToExercise(tabId, pz.index);
-                } else if (view && view.date === today && view.day === tabId && view.index > 0 && !isSaved(today, tabId)) {
+                if (run && !run.runFrom && pz && pz.date === today && pz.day === tabId) {
+                    scrollToExercise(tabId, pz.index); // still paused until you tap Resume
+                } else if (run && view && view.date === today && view.day === tabId && view.index > 0) {
                     scrollToExercise(tabId, view.index);
                 }
             }
@@ -3134,8 +3335,8 @@
             if (target !== currentTab) showTab(target, true);
         });
 
-        // Draw one day's exercise cards. Only the open day is on the page at a time, because
-        // Seated Leg Curls are on two days and each readout's id is the exercise's id.
+        // Draw one day's exercise cards. Only the open day is on the page at a time, so an
+        // exercise can be on two days even though each readout's id is the exercise's id.
         function renderDay(day) {
             DAYS.forEach(d => { if (d !== day) document.getElementById(d + '_content').innerHTML = ''; });
             document.getElementById(day + '_content').innerHTML = exercises[day]
@@ -3241,7 +3442,11 @@
                 if (isWalk) {
                     if (w.distance) parts.push((w.distance / MI).toFixed(2) + ' mi');
                     parts.push(fmtDuration(w.duration).text);
-                } else if (w.hr) parts.push(Math.round(w.hr.duration / 60) + ' min');
+                } else {
+                    // The workout clock if Start was used, otherwise how long the strap recorded
+                    const secs = (w.time && w.time.active) || (w.hr && w.hr.duration) || 0;
+                    if (secs) parts.push(Math.max(1, Math.round(secs / 60)) + ' min');
+                }
                 if (w.hr) parts.push('avg ' + w.hr.avg + ' bpm');
                 if (!isWalk) parts.push((w.rows || []).length + ' sets');
                 const name = isWalk ? (w.mode === 'outside' ? 'Walk, outside' : 'Walk, treadmill') : (dayNames[w.day] || w.day);

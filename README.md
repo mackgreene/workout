@@ -1,6 +1,25 @@
-# PPL Workout (PWA), version 10.0
+# PPL Workout (PWA), version 10.3
 
 Installable, offline-capable workout and walk tracker for Android (Samsung Galaxy S24).
+
+## What changed in 10.3
+- **Back Extension** replaces the second Seated Leg Curls on Push B, so the week has a hip-hinge
+  move (hamstrings from the hip, glutes, lower back). Leg curls stay on Pull A with their weight.
+- Back Extension starts at bodyweight: its card says **Added: 0 lbs**. When 12 reps is easy, hug a
+  plate to your chest and enter its weight. Lists show it as "BW" or "BW + 10 lbs".
+
+## What changed in 10.2
+- **Start / Pause at the top of every workout day.** Opening a day just shows it; nothing counts as
+  started until you tap Start. A clock then runs until you save, and that is the workout's time in
+  Summary, on the summary image and in Google Sheets (before, the time came from the heart rate
+  strap, so it was wrong whenever the strap was off for part of the workout).
+- Start reconnects a strap you used earlier in the same session, for example after a warm-up walk.
+- Pause moved from the Finish screen to the top bar.
+
+## What changed in 10.1
+- Fix: a walk left paused or unfinished no longer takes the heart rate strap's readings away from
+  a workout. (In 10.0 the workout's heart rate was not recorded until that walk was finished or
+  discarded.)
 
 ## What changed in 10.0
 - The plan is now four days, **Push A / Pull A / Push B / Pull B**, with a little leg work at the end
@@ -39,8 +58,8 @@ the browser confirms the site qualifies.
 - **Up next** is the day after the last one you saved, in the order Push A, Pull A, Push B, Pull B.
   That tile is green. It is only a suggestion: tap any day.
 - Each tile shows when you last did that day.
-- If a day is in progress, paused, or was never saved, a yellow card at the top offers
-  Continue / Pause / Resume / Save.
+- If a workout is under way, paused, or was started on an earlier day and never saved, a yellow
+  card at the top offers Continue / Pause / Resume / Save. A day you only looked at doesn't show.
 
 ## The plan
 The exercise lists are near the top of the script in `index.html` (`exercises`). Each entry can take:
@@ -51,12 +70,14 @@ The exercise lists are near the top of the script in `index.html` (`exercises`).
   can set; `warmupText` for a warm-up that isn't a weight (split squats: 6 reps, bodyweight)
 - `assist: true` — the number is counterweight (assisted pull-ups): the card says **Assist**, the
   warm-up adds assist instead of removing weight, and no estimated 1RM is sent to the sheet
+- `bodyweight: true` — the number is weight you add to bodyweight (back extensions): the card says
+  **Added**, 0 means bodyweight only, and no estimated 1RM is sent to the sheet
 - `machines: [...]` — adds a machine picker to the card (see Machines)
 - `step`, `unit`, `sizes`, `defaultWeight` — 2.5 lb steps, kettlebell or dumbbell sizes, and the
   starting weight for an exercise you haven't done yet
 
 An exercise's `id` is also where its weight and reps are stored, so keep the id if you only rename
-it. **Seated Leg Curls** are on Pull A and Push B and share one weight.
+it. An exercise listed on two days shares one weight between them.
 
 Starting weights for the exercises that are new in 10.0 are the low end of the plan's range. Set
 them on your first time through.
@@ -88,7 +109,7 @@ Every exercise has a **Rest** button showing its time. It opens a full-screen co
   defaults are `REST_DEFAULTS` at the top of the script.
 
 Which exercises use which time: **Big lifts (3:00)** presses, rows, pulldowns, pull-ups, leg press,
-split squats. **Arms and flies (2:00)** flies, triceps, curls, leg curls. **Small moves (1:30)**
+split squats. **Arms and flies (2:00)** flies, triceps, curls, leg curls, back extensions. **Small moves (1:30)**
 lateral raises, reverse fly, face pulls, calves, abs, Pallof press.
 
 ## Heart rate
@@ -100,6 +121,8 @@ itself. **Settings → Show live heart rate** turns the number off.
   is off.
 - **Save workout** stops recording and opens the summary image: average and max heart rate, the
   zone chart, duration and time in each zone. Share it or save it to the phone.
+- Saving a walk also switches the strap off. **Start** on a workout switches it back on if you used
+  it earlier in the session; otherwise tap the heart.
 - **Settings → Heart rate zones** sets where each zone starts.
 
 ## Go for a Walk
@@ -136,12 +159,23 @@ Every saved workout and walk, newest first, with filters for Workouts and Walks 
 last 7 days. Tap one for its summary image. Below the list, **Weights on the cards now** shows what
 each day is currently set to.
 
-## Pausing a workout (finishing later the same day)
-Sets save as you tap, so leaving mid-workout loses nothing. To leave cleanly, tap **Pause** on the
-Finish screen or on the yellow card on Home. That stops the strap (keeping what it recorded),
-remembers the exercise, and lets the screen sleep. When you're back, **Resume** on Home opens that
-exercise and reconnects the strap. Save at the end as usual; the heart rate summary merges both
-sessions.
+## Start, Pause and the workout clock
+Under the top bar, every workout day has a row with a clock and one button.
+- **Not started / Start.** Looking through a day, or changing weights for next time, doesn't start
+  anything. Tap **Start** when you begin. If you forget, tapping any **Rest** button starts it.
+- **Pause.** Stops the clock and the strap (keeping what it recorded), remembers the exercise you
+  were on, and lets the screen sleep. Use it when you're finishing later the same day.
+- **Resume**, at the top or on Home's yellow card, restarts the clock, returns to that exercise and
+  reconnects the strap.
+- **Save workout** (last screen of the day) stops the clock. The bar then shows "Saved today" and
+  the time; **Continue** picks the clock up again if you saved too early.
+
+The clock only counts while you're using the app: if nothing is tapped or swiped for more than 30
+minutes, that stretch is left out. So a workout you forgot to save doesn't run on, and Home offers
+to save it under its own date the next day.
+
+A workout saved without tapping Start (or one from before 10.2) shows the strap's recording time
+instead, as before.
 
 ## Saving and Google Sheets
 After the last exercise of a day, swipe once more to **Finish workout** and tap **Save workout**. It
@@ -149,13 +183,16 @@ stores the day on the phone (one entry per date and day; saving again replaces i
 Google Sheets if connected. Without signal it waits and sends later. Save before bumping weights for
 next time.
 
+In the sheet's Heart Rate tab, Start and Duration are the workout's own (from the clock) when you
+used Start; the zone columns are always what the strap recorded.
+
 To connect or update the sheet, follow `google-sheets-setup/SETUP.md`. That folder is not part of
 the app, so it doesn't get uploaded with it. **Walks need the v10 script**: until it is in your
 sheet, workouts keep sending as before and walks wait on the phone (Settings → Google Sheets says so).
 
 ## Updating the app later
 Edit `index.html`, then bump the version in two places, keeping the numbers identical: the
-`Version 10.0` line near the end of the Settings screen in `index.html` and `CACHE` in `sw.js`
-(`ppl-workout-v10.0`). Count up in tenths (10.1, 10.2 ...) and go to 11.0 after 10.9, not 10.10.
+`Version 10.3` line near the end of the Settings screen in `index.html` and `CACHE` in `sw.js`
+(`ppl-workout-v10.3`). Count up in tenths (10.4, 10.5 ...) and go to 11.0 after 10.9, not 10.10.
 Re-upload. **Settings → Check for update** reads the server's `sw.js`, and if that is newer than the
 app on the phone, installs it and reloads.
