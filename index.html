@@ -970,13 +970,19 @@
         .nav-bar { flex-wrap: wrap; row-gap: 8px; }
         .run-bar { flex: 0 0 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
         .run-bar[hidden] { display: none; }
-        .run-info { display: flex; align-items: baseline; gap: 10px; min-width: 0; padding-left: 2px; }
+        .run-info { flex: 1 1 auto; display: flex; align-items: baseline; gap: 10px; min-width: 0; overflow: hidden; padding-left: 2px; }
         .run-clock { font-family: "Barlow Condensed", "Roboto Condensed", "Arial Narrow", sans-serif; font-weight: 700; font-size: 36px; line-height: 44px; color: #ffdd1f; font-variant-numeric: tabular-nums; }
         .run-clock:empty { display: none; }
-        .run-label { font-size: 16px; line-height: 44px; color: #999999; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .run-label { min-width: 0; font-size: 16px; line-height: 44px; color: #999999; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .run-bar[data-state="idle"] .run-label { font-size: 18px; color: #cccccc; }
         .run-bar[data-state="saved"] .run-clock { color: #ffffff; }
         .run-bar[data-state="paused"] .run-clock { animation: rest-blink 1.2s step-end infinite; }
+        /* The strap should be recording and isn't: the words beside the clock say so, on two short lines */
+        .run-bar[data-strap]:not([data-strap=""]) .run-label {
+            align-self: center; white-space: pre-line; font-size: 15px; line-height: 17px; color: #ff8a80; font-weight: 600;
+        }
+        /* ...and the heart asks for a tap when only a tap can bring it back */
+        .hr-btn.needs svg { color: #ff5252; animation: hr-wait 1.4s ease-in-out infinite; }
         .run-btn {
             flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 8px;
             height: 44px; min-width: 128px; padding: 0 16px; box-sizing: border-box;
@@ -1183,6 +1189,7 @@
                 </summary>
                 <div id="hr_info" class="set-body">
                     <p>Tap the heart in the top bar to record from your Polar strap. While it records, the heart takes your current zone's color (grey below Zone 1) and the screen stays on. Saving a workout or a walk stops recording and shows your summary.</p>
+                    <p>A web app only hears the strap while it is on screen: with the screen off or another app in front, the recording has a gap until you come back. If the words beside the workout clock turn red, the strap isn't recording. <strong>Strap lost</strong> reconnects by itself once the strap is in reach; <strong>no heart rate</strong> means it is connected but reading nothing (wet the pads or tighten it); <strong>strap off</strong> means Android closed the app for a moment, and one tap on the heart brings it back.</p>
                     <p>Each zone starts at the heart rate below. Change them if your zones change.</p>
                     <div id="zone_inputs"></div>
                     <div id="hr_status" class="sheets-status"></div>
@@ -1217,7 +1224,7 @@
                 <div class="set-body">
                     <ul class="rules-list">
                         <li><strong>The week:</strong> Push A, Pull A, rest, Push B, Pull B, rest, rest. Home shows which day is up next.</li>
-                        <li><strong>Legs:</strong> one or two leg exercises end each day (leg press, leg curls, back extensions, calves, split squats), so there is no separate leg day.</li>
+                        <li><strong>Legs:</strong> one or two leg exercises on each day, so there is no separate leg day. The two hard ones come second, while you're fresh: leg press on Push A and split squats on Pull B. Leg curls, back extensions and calves finish Pull A and Push B.</li>
                         <li><strong>Start and Pause:</strong> opening a day just shows it. Tap <strong>Start</strong> at the top when you begin; the clock runs until you save. <strong>Pause</strong> stops the clock and the strap if you're finishing later, and <strong>Resume</strong> picks up where you were. Starting a rest also starts the clock, in case you forget.</li>
                         <li><strong>Working sets:</strong> 2 sets in the rep range on the card. Stop a rep or two short of failure on the leg work.</li>
                         <li><strong>Warm-up:</strong> where a card shows one, do that set first (8 easy reps at about 60%).</li>
@@ -1233,7 +1240,7 @@
 
             <!-- App version: bump this together with CACHE in sw.js -->
             <div class="set-row set-line version-row">
-                <span id="app_version" class="set-title">Version 10.3</span>
+                <span id="app_version" class="set-title">Version 10.4</span>
                 <button id="update_btn" class="update-btn">Check for update</button>
             </div>
             <div id="update_status" class="update-status" hidden></div>
@@ -1375,7 +1382,9 @@
         };
         const CABLES = ['freemotion', 'dual_pulley', 'crossover'];
 
-        // The plan: four days, each with a little leg work at the end.
+        // The plan: four days, each with a little leg work. On Push A and Pull B the leg lift is the
+        // hardest thing that day (leg press, split squats), so it comes second, while there's still
+        // energy for it; the lighter leg work on Pull A and Push B stays at the end.
         // Every exercise is lbs in 5 lb steps unless it says otherwise. Options:
         //   sets: 2                   two working sets, each with its own weight and reps
         //   reps: [8, 10]             the rep range to aim for (shown as the target)
@@ -1393,11 +1402,11 @@
         const exercises = {
             pushA: [
                 { id: 'db_inc_press', name: 'Dumbbell Incline Chest Press', sets: 2, reps: [8, 9], rest: 'big', warmup: 0.6, sizes: DUMBBELLS, defaultWeight: 30 }, // per dumbbell
+                { id: 'leg_press', name: 'Machine Leg Press', sets: 2, reps: [7, 9], rest: 'big', warmup: 0.6, defaultWeight: 300 },
                 { id: 'cable_fly', name: 'Cable Chest Fly', sets: 2, reps: [8, 10], rest: 'mid', machines: CABLES, defaultWeight: 23 },
                 { id: 'cab_lat', name: 'Cable Lateral Raises', sets: 2, reps: [8, 10], rest: 'small', machines: CABLES, defaultWeight: 10 },
                 { id: 'tri_push', name: 'Machine Triceps Pushdown', sets: 2, reps: [6, 8], rest: 'mid', warmup: 0.6, machines: ['tri_press', 'tri_ext'], defaultWeight: 150 },
-                { id: 'oh_tri_ext', name: 'Cable Overhead Triceps Extensions', sets: 2, reps: [7, 9], rest: 'mid', machines: CABLES, defaultWeight: 33 },
-                { id: 'leg_press', name: 'Machine Leg Press', sets: 2, reps: [7, 9], rest: 'big', warmup: 0.6, defaultWeight: 300 }
+                { id: 'oh_tri_ext', name: 'Cable Overhead Triceps Extensions', sets: 2, reps: [7, 9], rest: 'mid', machines: CABLES, defaultWeight: 33 }
             ],
             pullA: [
                 { id: 'lat_pull', name: 'Lat Pulldown', sets: 2, reps: [7, 8], rest: 'big', warmup: 0.6, defaultWeight: 65 },
@@ -1420,12 +1429,12 @@
             ],
             pullB: [
                 { id: 'assist_pullup', name: 'Machine-Assisted Pull-Ups', sets: 2, reps: [6, 8], rest: 'big', assist: true, warmupAdd: 15, warmupReps: 6, defaultWeight: 70 },
+                { id: 'kb_split_squat', name: 'KB Bulgarian Split Squats', sets: 2, reps: [7, 9], per: 'leg', rest: 'big', warmupText: '6 reps, bodyweight', unit: 'kg', sizes: KETTLEBELLS, defaultWeight: 14 },
                 { id: 'chest_row', name: 'Chest-Supported Machine Row', sets: 2, reps: [7, 9], rest: 'big', defaultWeight: 70 },
                 { id: 'face_pull', name: 'Face Pulls', sets: 2, reps: [8, 10], rest: 'small', machines: CABLES, defaultWeight: 27 },
                 { id: 'preacher_curl', name: 'Machine Preacher Curl', sets: 2, reps: [7, 9], rest: 'mid', defaultWeight: 45 },
                 { id: 'inc_db_curl', name: 'Incline Dumbbell Curl', sets: 2, reps: [8, 10], rest: 'mid', sizes: DUMBBELLS, defaultWeight: 20 },
-                { id: 'pallof', name: 'Pallof Press', sets: 2, reps: [8, 8], per: 'side', rest: 'small', machines: CABLES, defaultWeight: 27 },
-                { id: 'kb_split_squat', name: 'KB Bulgarian Split Squats', sets: 2, reps: [7, 9], per: 'leg', rest: 'big', warmupText: '6 reps, bodyweight', unit: 'kg', sizes: KETTLEBELLS, defaultWeight: 14 }
+                { id: 'pallof', name: 'Pallof Press', sets: 2, reps: [8, 8], per: 'side', rest: 'small', machines: CABLES, defaultWeight: 27 }
             ]
         };
 
@@ -1834,6 +1843,8 @@
         function clearRun() { try { localStorage.removeItem(RUN_KEY); } catch (e) { /* fine */ } }
         // Today's run for this day, if it has been started
         function runFor(day) { const r = loadRun(); return r && r.day === day && r.date === todayISO() ? r : null; }
+        // Is a workout's clock running right now (whichever screen is showing)?
+        function runGoing() { const r = loadRun(); return !!r && r.date === todayISO() && !!r.runFrom; }
         // Where the clock has got to. Left untouched for over half an hour, it counts only up to
         // the last thing you did.
         function runEnd(r) {
@@ -1882,6 +1893,7 @@
             // Carrying on with a day you already saved today continues its clock
             const saved = loadHistory().find(x => x.id === workoutId(today, day));
             if (saved && saved.time) { run.startedAt = saved.time.start; run.banked = saved.time.active * 1000; }
+            else hrLogReset(); // a new workout: what happened to the strap earlier isn't its story
             saveRun(run);
             clearPause();
             // A strap you used earlier in this session reconnects by itself (no picker needed)
@@ -1895,8 +1907,8 @@
             if (!r || !r.runFrom) return;
             const view = loadJson(VIEW_KEY);
             const index = view && view.day === day && view.date === todayISO() ? view.index : 0;
-            const wasRecording = hr.wanted;
-            if (hr.wanted) hrStop();
+            const wasRecording = hr.wanted || hrWasOn(); // on, or on until Android closed the app
+            if (hr.wanted) hrStop(); else hrForget();
             if (rest.open) restClose();
             const now = Date.now();
             r.banked = runActiveMs(r);
@@ -1957,11 +1969,24 @@
                 if (state === 'running') {
                     runTimer = setInterval(() => {
                         const now = runFor(day);
-                        if (now && now.runFrom) clockEl.textContent = clockOf(runActiveMs(now)); else renderRunBar();
+                        if (now && now.runFrom) { clockEl.textContent = clockOf(runActiveMs(now)); hrWarn(); } else renderRunBar();
                     }, 1000);
                 }
             }
+            hrWarn();
             setNavHeight(); // the bar changes how much room the cards have
+        }
+        // The words beside a running clock say "workout time", unless the strap has stopped
+        // recording: then they say that instead, in red, because nothing else would.
+        function runLabel() {
+            const bar = document.getElementById('run_bar');
+            const running = !bar.hidden && bar.dataset.state === 'running';
+            const trouble = running ? hrTrouble() : '';
+            bar.dataset.strap = trouble;
+            if (running) {
+                const words = HR_TROUBLE[trouble]; // two short lines, e.g. "strap off" over "tap the heart"
+                document.getElementById('run_label').textContent = words ? words.join('\n').replace('...', '').toLowerCase() : 'workout time';
+            }
         }
 
         function dismissUnsaved() {
@@ -2361,7 +2386,7 @@
             if (mine(un)) { try { localStorage.removeItem(UNSAVED_KEY); } catch (e) { /* fine */ } }
             // Ask Android not to clear this app's storage when space runs low
             try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* fine */ }
-            if (hr.wanted) hrStop(); // workout's done: stop recording and let the screen sleep again
+            if (hr.wanted) hrStop(); else hrForget(); // workout's done: stop recording and let the screen sleep again
             const pz = loadJson(PAUSE_KEY);
             if (pz && pz.date === date && pz.day === day) clearPause();
             renderFinish(day);
@@ -2627,7 +2652,15 @@
             wakeLock: null,
             session: null,      // { date, start (ms), bpm: [one value per second, 0 = no reading] }
             lastSaved: 0,
-            lastBpm: 0
+            lastBpm: 0,
+            attempt: 0,         // number of the connection attempt that counts
+            busySince: 0,       // when that attempt began
+            lastAt: 0,          // last time the strap sent anything
+            lastGoodAt: 0,      // last time it sent a real heart rate
+            lastZeroAt: 0,      // last time it sent 0 (connected, but no skin contact)
+            watchTimer: 0,
+            hiddenAt: 0,        // when the app went off screen while recording
+            redialing: false
         };
 
         function hrInfo(text, kind) {
@@ -2642,6 +2675,7 @@
             if (state === 'recording') hrInfo(`Recording: ${mins} min so far, last reading ${hr.lastBpm} bpm.`, 'ok');
             else if (state === 'connecting') hrInfo('Connecting to the strap...');
             else if (state === 'lost') hrInfo('Lost the strap signal. Reconnecting...');
+            else if (hrTrouble() === 'off') hrInfo('The app was closed while it was recording. Tap the heart to reconnect your strap.', 'err');
             else hrInfo(mins ? `Not recording. ${mins} min recorded today will go with your next save.` : 'Not recording.');
         }
         // Live number next to the heart, with the heart in the current zone's color
@@ -2706,15 +2740,70 @@
             hrPersist(false);
         }
 
+        // ---------- Is the strap doing its job? ----------
+        // Nothing used to say so when the recording stopped part-way, and the summary came up
+        // short. Now the words beside the workout clock turn red:
+        //   "strap lost":    it should be recording and nothing has arrived for 20 seconds
+        //   "no heart rate": it is connected but has read nothing for 20 seconds (dry or loose strap)
+        //   "strap off":     it was recording when Android closed the app; a web app can't reconnect
+        //                    to a strap without a tap, so it asks for one
+        const HR_ON_KEY = 'hr_on', HR_LOG_KEY = 'hr_log', HR_SILENT_MS = 20000, HR_ATTEMPT_MS = 35000;
+        function hrWasOn() { const f = loadJson(HR_ON_KEY); return !!f && f.date === todayISO(); }
+        function hrForget() { try { localStorage.removeItem(HR_ON_KEY); } catch (e) { /* fine */ } }
+        function hrTrouble() {
+            if (!hr.wanted) return hrWasOn() ? 'off' : '';
+            const now = Date.now();
+            if (now - hr.lastGoodAt <= HR_SILENT_MS) return '';
+            return now - hr.lastZeroAt <= HR_SILENT_MS ? 'contact' : 'lost'; // sending, but sending zeros
+        }
+        const HR_TROUBLE = {
+            lost: ['Strap lost', 'Reconnecting...'], contact: ['No heart rate', 'Check the strap'], off: ['Strap off', 'Tap the heart']
+        };
+        // Show it: beside the workout clock, and on the heart itself when it needs a tap
+        function hrWarn() {
+            runLabel();
+            hr.btn.classList.toggle('needs', hrTrouble() === 'off' && (runGoing() || (walk.active && !walk.paused)));
+        }
+
+        // What got in the strap's way, kept so the summary can say why a recording is short:
+        // away = ms the app was off screen while recording, drops = times the link was lost,
+        // restarts = times Android closed the app mid-recording, noWake = the phone refused to
+        // keep the screen on. Starts afresh with each workout and each walk.
+        function hrLog() { const L = loadJson(HR_LOG_KEY); return L && L.date === todayISO() ? L : { date: todayISO() }; }
+        function hrNote(kind, amount) {
+            const L = hrLog();
+            L[kind] = (L[kind] || 0) + (amount === undefined ? 1 : amount);
+            store.set(HR_LOG_KEY, JSON.stringify(L));
+        }
+        function hrLogReset() { try { localStorage.removeItem(HR_LOG_KEY); } catch (e) { /* fine */ } }
+        function hrLogKept() {
+            const L = hrLog(), out = {};
+            ['away', 'drops', 'restarts', 'noWake'].forEach(k => { if (L[k]) out[k] = L[k]; });
+            return Object.keys(out).length ? out : null;
+        }
+        // In words, for the summary picture
+        function hrWhy(log) {
+            if (!log) return '';
+            const parts = [];
+            if (log.restarts) parts.push('app restarted');
+            if (log.away >= 60000) parts.push(`off screen ${Math.round(log.away / 60000)} min`);
+            if (log.noWake) parts.push('screen couldn\'t be kept on');
+            if (log.drops) parts.push(`strap dropped ${log.drops}×`);
+            const s = parts.slice(0, 3).join(', ');
+            return s ? s.charAt(0).toUpperCase() + s.slice(1) + '.' : '';
+        }
+
         // Standard heart rate measurement: byte 0 = flags; bit 0 says whether BPM is 1 or 2 bytes.
         function hrOnValue(e) {
             const v = e.target.value;
             const bpm = (v.getUint8(0) & 1) ? v.getUint16(1, true) : v.getUint8(1);
+            hr.lastAt = Date.now();
             clearTimeout(hr.staleTimer);
             hr.staleTimer = setTimeout(() => { if (hr.wanted) hrSetState('lost'); }, 8000);
-            if (!bpm) { hrSetState('lost'); return; } // 0 = strap has no skin contact
+            if (!bpm) { hr.lastZeroAt = hr.lastAt; hrSetState('lost'); return; } // 0 = strap has no skin contact
             hr.retries = 0;
             hr.lastBpm = bpm;
+            hr.lastGoodAt = hr.lastAt;
             // Heart in the top bar beats at your heart rate
             hr.btn.style.setProperty('--beat', (60 / Math.max(30, Math.min(220, bpm))).toFixed(2) + 's');
             hrRecord(bpm);
@@ -2736,26 +2825,39 @@
                     hr.wakeLock = null;
                     await lock.release();
                 }
-            } catch (e) { /* screen follows its normal timeout */ }
+            } catch (e) {
+                // The phone said no (power saving does that). The screen will time out as usual,
+                // and the strap stops being heard while it's off, so make a note of it.
+                if (on && hr.wanted && !document.hidden) hrNote('noWake');
+            }
         }
 
+        // One attempt at a time. Each has a number, so one that is given up on (see hrRedial)
+        // can finish whenever it likes without disturbing the attempt that replaced it.
         async function hrConnect() {
             clearTimeout(hr.retryTimer);
+            hr.retryTimer = 0;
             if (!hr.device || hr.busy || !hr.wanted) return;
             hr.busy = true;
+            hr.busySince = Date.now();
+            const attempt = ++hr.attempt;
             if (hr.btn.dataset.state !== 'recording') hrSetState('connecting');
             const device = hr.device;
             try {
                 const server = await device.gatt.connect();
                 const service = await server.getPrimaryService('heart_rate');
                 const ch = await service.getCharacteristic('heart_rate_measurement');
+                if (attempt !== hr.attempt) return;
                 ch.addEventListener('characteristicvaluechanged', hrOnValue);
                 await ch.startNotifications();
+                if (attempt !== hr.attempt) return;
                 hr.busy = false;
                 if (hr.device !== device || !hr.wanted) { try { device.gatt.disconnect(); } catch (e) { /* gone */ } return; }
+                hr.lastAt = Date.now(); // a fresh link gets a moment to send its first reading
                 clearTimeout(hr.staleTimer);
                 hr.staleTimer = setTimeout(() => { if (hr.wanted) hrSetState('lost'); }, 8000);
             } catch (err) {
+                if (attempt !== hr.attempt) return;
                 hr.busy = false;
                 hrRetry();
             }
@@ -2765,16 +2867,42 @@
         function hrRetry() {
             if (!hr.wanted || !hr.device) return;
             hrSetState('lost');
+            clearTimeout(hr.retryTimer);
+            hr.retryTimer = 0;
             if (document.hidden) return; // picks up again when the app is back on screen
             const delay = Math.min(1000 * Math.pow(2, hr.retries), 10000);
             hr.retries++;
-            clearTimeout(hr.retryTimer);
             hr.retryTimer = setTimeout(hrConnect, delay);
         }
         function hrOnDisconnect() {
+            if (hr.redialing) return; // we hung up ourselves, to connect afresh
             clearTimeout(hr.staleTimer);
             hrPersist(true);
+            if (hr.wanted) hrNote('drops');
             hrRetry();
+        }
+        // Hang up and connect afresh. For the two ways a strap can go quiet without the phone
+        // ever reporting a disconnect: the link looks fine but no readings arrive, or an attempt
+        // to connect never answers (which used to block every later attempt until a restart).
+        function hrRedial(asked) {
+            hr.attempt++;
+            hr.busy = false;
+            hr.redialing = true;
+            try { hr.device.gatt.disconnect(); } catch (e) { /* already gone */ }
+            hr.redialing = false;
+            clearTimeout(hr.staleTimer);
+            if (!asked) hrNote('drops');
+            hrRetry();
+        }
+        // Every 5 seconds while recording: is the strap still being heard?
+        function hrWatch() {
+            if (!hr.wanted || !hr.device) return;
+            hrWarn();
+            if (document.hidden) return;
+            const now = Date.now();
+            if (hr.busy) { if (now - hr.busySince > HR_ATTEMPT_MS) hrRedial(); return; }
+            if (hr.retryTimer) return; // about to try again anyway
+            if (now - hr.lastAt > HR_SILENT_MS) hrRedial();
         }
 
         async function hrStart() {
@@ -2782,7 +2910,11 @@
             try {
                 device = await navigator.bluetooth.requestDevice({ filters: [{ services: ['heart_rate'] }] });
             } catch (err) {
-                return; // picker closed without choosing
+                // Picker closed without choosing: taken as "no strap this time", so the red
+                // "strap off" reminder (if it was showing) stops asking
+                hrForget();
+                hrWarn();
+                return;
             }
             hr.device = device;
             device.addEventListener('gattserverdisconnected', hrOnDisconnect); // same strap twice is fine
@@ -2792,22 +2924,35 @@
         function hrResume() {
             hr.wanted = true;
             hr.retries = 0;
+            hr.lastAt = hr.lastGoodAt = Date.now(); // 20 seconds to get going before anything complains
+            store.set(HR_ON_KEY, JSON.stringify({ date: todayISO() }));
+            clearInterval(hr.watchTimer);
+            hr.watchTimer = setInterval(hrWatch, 5000);
             hrKeepAwake(true);
             hrConnect();
+            hrWarn();
         }
 
         function hrStop() {
             hr.wanted = false;
             hr.breakNext = true; // readings after this go in a new segment
+            hr.attempt++;        // an attempt still in the air is dropped
+            hr.busy = false;
+            hr.hiddenAt = 0;
             clearTimeout(hr.retryTimer);
+            hr.retryTimer = 0;
             clearTimeout(hr.staleTimer);
+            clearInterval(hr.watchTimer);
+            hr.watchTimer = 0;
+            hrForget();
             hrPersist(true);
             const d = hr.device; // kept, so the next tap reconnects without the picker
             if (d) {
-                try { if (d.gatt.connected) d.gatt.disconnect(); } catch (e) { /* already gone */ }
+                try { d.gatt.disconnect(); } catch (e) { /* already gone */ }
             }
             hrKeepAwake(false);
             hrSetState('idle');
+            hrWarn();
         }
 
         hr.btn.addEventListener('click', () => {
@@ -2816,7 +2961,7 @@
                 if (confirm('Stop recording heart rate? (Saving the workout stops it too.)')) hrStop();
             } else if (state === 'lost' || state === 'connecting') {
                 if (confirm('Trying to reach your strap. Stop recording?\n\nOK = stop, Cancel = keep trying')) hrStop();
-                else { hr.retries = 0; hrConnect(); } // try again right now
+                else if (hr.wanted) { hr.retries = 0; hrRedial(true); } // try again right now, from scratch
             } else if (hr.device) {
                 hrResume();
             } else {
@@ -2830,12 +2975,28 @@
                 '<p><strong>This browser can\'t connect to Bluetooth.</strong> Open the app in Chrome or Samsung Internet to record heart rate.</p>');
         }
         document.addEventListener('visibilitychange', () => {
-            if (document.hidden) { hrPersist(true); return; }
+            if (document.hidden) {
+                hrPersist(true);
+                if (hr.wanted) hr.hiddenAt = Date.now();
+                return;
+            }
             if (!hr.wanted || !hr.device) return;
+            const now = Date.now();
+            if (hr.hiddenAt) { hrNote('away', now - hr.hiddenAt); hr.hiddenAt = 0; }
             hrKeepAwake(true); // the screen-on lock is dropped whenever the app is hidden
             if (!hr.device.gatt.connected) { hr.retries = 0; hrConnect(); }
+            // A link that still looks connected gets a few seconds to speak up before it's redialed
+            else hr.lastAt = Math.max(hr.lastAt, now - HR_SILENT_MS + 6000);
+            hrWarn();
         });
         window.addEventListener('pagehide', () => hrPersist(true));
+        // Android closed the app while the strap was recording: note it, once
+        (function () {
+            const f = loadJson(HR_ON_KEY);
+            if (!f) return;
+            if (f.date !== todayISO()) { hrForget(); return; }
+            if (!f.counted) { hrNote('restarts'); f.counted = 1; store.set(HR_ON_KEY, JSON.stringify(f)); }
+        })();
 
         // Turn today's recording into what's kept with the workout:
         // duration, average, max, seconds in each zone, and a 5-second series for the chart.
@@ -2843,7 +3004,10 @@
             if (hr.session) hrPersist(true);
             const s = hr.session || hrLoadSession();
             if (!s || s.date !== date) return null;
-            return hrSummarize(s, hrZones());
+            const sum = hrSummarize(s, hrZones());
+            const log = date === todayISO() ? hrLogKept() : null;
+            if (sum && log) sum.log = log;
+            return sum;
         }
         function hrSummaryForToday() { return hrSummaryFor(todayISO()); }
         function hrSummarize(s, zones) {
@@ -2920,7 +3084,18 @@
             const hasRoute = isWalk && !!w.path && w.path.some(line => line.length > 1);
             // A walk has its distance, time and pace (and its route) above the heart rate part
             const OFF = isWalk ? 92 + (hasRoute ? 172 : 0) : 0;
-            const H0 = h ? 691 + zoneRows.length * 34 + 30 : 330; // 691 = layout incl. the grey band
+            // The overall time: a walk's own clock, the workout clock if Start was used, and only
+            // failing those how long the strap recorded. The strap can stop part-way (screen off,
+            // another app in front, a dropped link); the clock doesn't.
+            const overall = isWalk ? w.duration : w.time ? w.time.active : h ? h.duration : 0;
+            const recorded = h ? h.inZone.reduce((a, b) => a + b, 0) : 0; // what the zone times add up to
+            const short = !!h && overall - recorded > Math.max(120, overall * 0.1);
+            const why = short ? hrWhy(h.log) : '';
+            const nSess = h && h.sessions ? h.sessions.length : 1;
+            // Lines under the big time; the layout has room for one, each further one adds 20
+            const NOTE = Math.max(0, (nSess > 1 ? 1 : 0) + (short ? 1 : 0) + (why ? 1 : 0) - 1) * 20;
+            const bigNoHr = !h && !isWalk && overall > 0; // no strap: still show how long it took
+            const H0 = h ? 691 + zoneRows.length * 34 + 30 + NOTE : bigNoHr ? 440 : 330; // 691 = layout incl. the grey band
             const H = H0 + OFF;
             canvas.width = Math.round(W * SCALE);
             canvas.height = Math.round(H * SCALE);
@@ -2991,12 +3166,20 @@
             }
 
             // Heart rate: average and max
-            text('Heart rate', PAD, 140, `700 36px ${COND}`, '#ffffff');
+            const bigTime = (yb) => {
+                const d = fmtDuration(overall);
+                const dw = text(d.text, PAD - 2, yb, `700 96px ${COND}`, '#ffdd1f');
+                text(isWalk ? 'Walk time' : w.time ? 'Workout time' : 'Recorded', PAD + dw + 8, yb - 30, `500 15px ${SANS}`, '#bdbdbd');
+                text(d.unit, PAD + dw + 8, yb, `600 22px ${COND}`, '#a8a8a8');
+            };
+            const hrTop = bigNoHr ? 250 : 140;
+            if (bigNoHr) bigTime(200);
+            text('Heart rate', PAD, hrTop, `700 36px ${COND}`, '#ffffff');
             if (!h) {
                 g.font = `400 18px ${SANS}`; g.fillStyle = '#bdbdbd'; g.textAlign = 'left';
                 // Word-wrap to the card width
                 const words = `No heart rate was recorded for this ${isWalk ? 'walk' : 'workout'}. Tap the heart in the top bar before your next one to record it.`.split(' ');
-                let line = '', ly = 186;
+                let line = '', ly = hrTop + 46;
                 words.forEach(word => {
                     const test = line ? line + ' ' + word : word;
                     if (g.measureText(test).width > W - 2 * PAD && line) { g.fillText(line, PAD, ly); ly += 26; line = word; }
@@ -3087,17 +3270,16 @@
             text(t(h.start), x0, axisY, `500 13px ${SANS}`, '#9a9a9a');
             text(t(h.end), x1, axisY, `500 13px ${SANS}`, '#9a9a9a', 'right');
 
-            // Duration
-            const d = fmtDuration(h.duration);
-            const dw = text(d.text, PAD - 2, axisY + 92, `700 96px ${COND}`, '#ffdd1f');
-            text(d.unit, PAD + dw + 6, axisY + 92, `600 22px ${COND}`, '#a8a8a8');
-            if (nSessions > 1) {
-                fitText(`${nSessions} sessions · ` + h.sessions.map(sn => range(sn.start, sn.end)).join(' · '),
-                        PAD, axisY + 118, 14, '#a8a8a8', W - 2 * PAD);
-            }
+            // The overall time, and under it anything that needs saying about the recording
+            bigTime(axisY + 92);
+            let noteY = axisY + 118;
+            const note = (str, color) => { fitText(str, PAD, noteY, 14, color, W - 2 * PAD); noteY += 20; };
+            if (nSessions > 1) note(`${nSessions} sessions · ` + h.sessions.map(sn => range(sn.start, sn.end)).join(' · '), '#a8a8a8');
+            if (short) note(`Heart rate was recorded for ${fmtDuration(recorded).text} of it.`, '#ffb74d');
+            if (why) note(why, '#a8a8a8');
 
-            // Time in zones
-            let y = axisY + 148;
+            // Time in zones (a little more air when there are two or three lines above)
+            let y = axisY + 148 + NOTE + (NOTE ? 6 : 0);
             text('Time in zones', PAD, y, `700 30px ${COND}`, '#ffffff');
             y += 14;
             const total = h.inZone.reduce((a, b) => a + b, 0) || 1;
@@ -3793,9 +3975,10 @@
                 walkEl('walk_time_t').textContent = clock;
                 walkEl('walk_bpm_big').textContent = bpm || '--';
                 walkEl('walk_zone_chip_big').style.backgroundColor = color;
+                const words = HR_TROUBLE[hrTrouble()]; // the strap should be recording and isn't
                 walkEl('walk_zone_big').textContent = z > 0 ? 'Zone ' + z : z === 0 ? 'Below Zone 1'
-                    : state === 'idle' ? 'No strap' : 'Connecting...';
-                walkEl('walk_zone_range').textContent = z < 0 ? (state === 'idle' ? 'Tap the heart to connect' : '')
+                    : words ? words[0] : state === 'idle' ? 'No strap' : 'Connecting...';
+                walkEl('walk_zone_range').textContent = z < 0 ? (words ? words[1] : state === 'idle' ? 'Tap the heart to connect' : '')
                     : z === 0 ? `under ${zones[0]} bpm` : z === 5 ? `${zones[4]}+ bpm` : `${zones[z - 1]}–${zones[z] - 1} bpm`;
                 set('walk_s1', 'Average', bpmHtml(stats.avg));
                 set('walk_s2', 'Max', bpmHtml(stats.max));
@@ -3822,6 +4005,7 @@
             if (!walk.active) return;
             walkRenderLive();
             walkPersist(false);
+            hrWarn();
             if (currentTab === 'home') walkRenderTile();
         }
         async function walkKeepAwake(on) {
@@ -3858,6 +4042,7 @@
         function walkStart() {
             if (walk.active) return;
             const now = Date.now();
+            hrLogReset(); // what happened to the strap before this walk isn't its story
             Object.assign(walk, {
                 active: true, paused: false, startedAt: now, movedMs: 0, runFrom: now, dist: 0,
                 path: [], last: null, smooth: null, newSeg: false, hrSession: null, hrBreak: false, lastSaved: 0
@@ -3977,7 +4162,7 @@
         }
         function walkDiscard() {
             if (!confirm('Discard this walk? It will not be saved.')) return;
-            if (hr.wanted) hrStop();
+            if (hr.wanted) hrStop(); else hrForget();
             walkEnd();
         }
         // Keep at most "max" points of a route for storage (always each line's first and last)
@@ -4003,10 +4188,13 @@
                 hr: walk.hrSession ? hrSummarize(walk.hrSession, hrZones()) : null,
                 savedAt: end
             };
+            // If the strap covered only part of the walk, the summary can say what got in its way
+            const strapLog = entry.hr && hrLogKept();
+            if (strapLog) entry.hr.log = strapLog;
             const all = loadWalks().filter(w => w.id !== entry.id);
             all.push(entry);
             saveWalks(all);
-            if (hr.wanted) hrStop(); // walk's done: stop recording and let the screen sleep again
+            if (hr.wanted) hrStop(); else hrForget(); // walk's done: stop recording and let the screen sleep again
             walkEnd();
             showTab('log');
             sheetsFlush();

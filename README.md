@@ -1,6 +1,26 @@
-# PPL Workout (PWA), version 10.3
+# PPL Workout (PWA), version 10.4
 
 Installable, offline-capable workout and walk tracker for Android (Samsung Galaxy S24).
+
+## What changed in 10.4
+- **Leg work moved up on two days.** Push A: incline press, then **leg press**, then the rest.
+  Pull B: assisted pull-ups, then **split squats**, then the rest. The two hardest leg lifts now come
+  while there is still energy for them. Pull A and Push B are unchanged (their lighter leg work
+  still comes last). Weights and history are untouched; only the order changed.
+- **The big time on the summary picture is the workout's own clock** (or the walk's). Before, it
+  was how long the strap had recorded, so it came up short whenever the strap dropped out. When
+  the strap covered noticeably less than the whole time, a line under it says so ("Heart rate was
+  recorded for 17:30 of it") and, from this version on, what got in the way: the app restarted, time
+  off screen, the screen not staying on, or the strap dropping.
+- **The app says when the strap isn't recording.** The words beside the workout clock turn red:
+  *strap lost / reconnecting*, *no heart rate / check the strap* (connected but reading nothing), or
+  *strap off / tap the heart* (Android closed the app for a moment; a web app can't reconnect a
+  strap without a tap). The treadmill screen says the same in place of the zone.
+- **The strap reconnects in two cases it didn't before:** a link that stays "connected" but stops
+  sending is hung up and redialed after 20 seconds, and a connection attempt that never answers
+  is given up on after 35 seconds. In 10.3 that second case blocked every later attempt until
+  the app was restarted.
+- A workout saved with no strap at all now shows its time on the summary picture too.
 
 ## What changed in 10.3
 - **Back Extension** replaces the second Seated Leg Curls on Push B, so the week has a hip-hinge
@@ -22,8 +42,8 @@ Installable, offline-capable workout and walk tracker for Android (Samsung Galax
   discarded.)
 
 ## What changed in 10.0
-- The plan is now four days, **Push A / Pull A / Push B / Pull B**, with a little leg work at the end
-  of each instead of a leg day.
+- The plan is now four days, **Push A / Pull A / Push B / Pull B**, with a little leg work on each
+  instead of a leg day.
 - A **Home** screen with the four days, Go for a Walk, Summary and Settings, and a **Home** button
   at the top left of every other screen. Android's back gesture also returns to Home.
 - **Go for a Walk**: Treadmill or Outside, with heart rate, a live total for each heart rate zone,
@@ -117,10 +137,17 @@ Tap the heart at the right of the top bar and pick your Polar strap (any standar
 rate strap works). While recording, the top bar shows your heart rate and the heart takes your
 current zone's color (grey below Zone 1). It blinks with "--" if the signal drops, and reconnects by
 itself. **Settings → Show live heart rate** turns the number off.
+- **A web app only hears the strap while it is on screen.** With the screen off or another app in
+  front, the recording has a gap until you come back. The workout clock doesn't have that limit.
+- If the strap should be recording and isn't, the words beside the workout clock turn red and say
+  which it is: *strap lost* (reconnecting by itself), *no heart rate* (connected, reading nothing:
+  wet the pads or tighten it) or *strap off* (the app was closed for a moment: tap the heart).
+- Power saving can stop the phone keeping the screen on. If that happens the summary says so.
 - The screen stays on while recording, because phones pause Bluetooth for web apps when the screen
   is off.
 - **Save workout** stops recording and opens the summary image: average and max heart rate, the
-  zone chart, duration and time in each zone. Share it or save it to the phone.
+  zone chart, the workout's time and time in each zone. Share it or save it to the phone. The big
+  time is the workout clock; if the strap covered less than that, a line under it says how much.
 - Saving a walk also switches the strap off. **Start** on a workout switches it back on if you used
   it earlier in the session; otherwise tap the heart.
 - **Settings → Heart rate zones** sets where each zone starts.
@@ -192,7 +219,7 @@ sheet, workouts keep sending as before and walks wait on the phone (Settings →
 
 ## Updating the app later
 Edit `index.html`, then bump the version in two places, keeping the numbers identical: the
-`Version 10.3` line near the end of the Settings screen in `index.html` and `CACHE` in `sw.js`
-(`ppl-workout-v10.3`). Count up in tenths (10.4, 10.5 ...) and go to 11.0 after 10.9, not 10.10.
+`Version 10.4` line near the end of the Settings screen in `index.html` and `CACHE` in `sw.js`
+(`ppl-workout-v10.4`). Count up in tenths (10.5, 10.6 ...) and go to 11.0 after 10.9, not 10.10.
 Re-upload. **Settings → Check for update** reads the server's `sw.js`, and if that is newer than the
 app on the phone, installs it and reloads.
